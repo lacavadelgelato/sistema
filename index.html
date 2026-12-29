@@ -1,0 +1,264 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Cava Del Gelato</title>
+<meta name="claude:search" content="Sistema de control para una heladería: cierre de caja, facturas e IVA, insumos con costo unitario, gastos y boletas, y cobros a restaurantes con aviso. Interfaz con botones grandes, en rojo, blanco y negro, con tema claro y oscuro.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f5;--card:#fff;--ink:#1c1a1b;--line:#ddd6d7;--blue:#c8102e;--yellow:#1c1a1b;--bad:#b3001b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141213;--card:#221f20;--ink:#f4f0f1;--line:#453e40;--yellow:#f4f0f1;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141213;--card:#221f20;--ink:#f4f0f1;--line:#453e40;--yellow:#f4f0f1;--bad:#ff8a80;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--blue);color:#fff;padding:12px 16px;border-bottom:5px solid var(--yellow)}
+h1,h2{font-family:Nunito,system-ui,sans-serif;font-weight:800;margin:0}h2{margin:4px 0 10px}
+main{max-width:980px;margin:auto;padding:12px}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:8px;min-width:0}
+button{cursor:pointer}nav button[aria-current=true],.main{background:var(--blue);color:#fff;border-color:var(--yellow)}
+label{display:flex;flex-direction:column;font-size:13px;flex:1 1 130px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:12px}
+.alert{border-left:6px solid var(--bad);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:20px}.stats b{display:block;font:800 26px Nunito,system-ui,sans-serif}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+a{color:inherit}#msg{color:var(--bad);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}.card{border:2px solid;border-radius:6px;padding:10px}.card b{display:block;font-size:22px}.lista summary{cursor:pointer;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:6px;font-weight:600}.pick{max-height:380px;overflow:auto;margin:8px 0;border:1px solid var(--line)}.pick div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--line)}.pick span{flex:1}.pick button{min-width:64px}.ok{border-color:#2e9e5b}.poco{border-color:#e8730c}.fin{border-color:#d63a3a}.cero{border-color:#888;opacity:.7}textarea{width:100%;font:inherit;background:var(--card);color:var(--ink)}[hidden]{display:none!important}
+.help{margin:10px 0;font-size:18px;background:var(--card);border-left:6px solid var(--yellow);padding:10px 14px;border-radius:6px}.help:empty,#msg:empty{display:none}
+body{font-size:18px}button,input,select{min-height:48px;border-radius:10px}label{font-size:16px;font-weight:600}.box{border-radius:14px;padding:16px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;padding:14px;text-align:center;background:var(--card);color:var(--ink);border:3px solid var(--yellow);border-radius:12px;z-index:5}
+main{padding-bottom:90px}.cierre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cierre label{justify-content:flex-end}.cierre label:first-child,.cierre label:nth-child(n+14),.cierre button{grid-column:1/-1}.main[data-a]{flex:1 1 100%;font-size:21px;font-weight:600}.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:20px}.home button{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 14px;border-left:5px solid var(--blue)}.home span{font-size:26px}.home b{font-size:18px}button,input,select{min-height:42px!important;border-radius:6px!important}
+#login{display:none;max-width:360px;margin:30px auto;padding:16px;flex-direction:column;gap:12px}body.fuera #login{display:flex}body.fuera main,body.fuera #salir{display:none}
+body.stock label:has(#pago),body.stock label:has(#med),body.stock label:has(#cuando),body.stock [data-a=del],body.stock [data-a=gus],body.stock #list .box:has(#lista){display:none}
+</style></head><body class="fuera">
+<header><h1>La Cava Del Gelato</h1><button id="tema" type="button"></button><button id="salir" type="button">Salir</button></header>
+<form id="login"><h2>Entrar</h2><input id="mail" type="email" placeholder="Correo" autocomplete="username" required><input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required><button class="main">Entrar</button><p id="aviso"></p></form>
+<main>
+<nav id="nav"></nav>
+<div class="box row" id="period"><label>Ver por<select id="mode"><option value="dia">Día</option><option value="mes" selected>Mes</option><option value="anio">Año</option><option value="rango">Entre fechas</option></select></label><label>Desde o fecha<input type="date" id="d1"></label><label id="l2" hidden>Hasta<input type="date" id="d2"></label></div>
+<p id="msg" role="status">Conectando con los datos…</p>
+<div id="alerts"></div><p id="help" class="help"></p><div id="summary"></div><div id="formbox"></div><div id="list"></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),today=new Date().toLocaleDateString('sv');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n||0);
+const N=v=>+v||0,sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+// campo: [clave, etiqueta, tipo u opciones]
+let rol='stock',yo={nombre:'',uid:''};
+const PERM={dueno:null,encargado:['inicio','cierres','insumos','cobros','clientes','camara','entrada','salida'],stock:['inicio','camara','entrada','salida']};
+const can=k=>!PERM[rol]||PERM[rol].includes(k);
+function usuarios(){$('#formbox').innerHTML=table(['Nombre','Correo','Puede hacer'],data.users.map(u=>[esc(u.nombre),esc(u.email),`<select data-u="${esc(u.id)}" ${u.id===yo.uid?'disabled':''}>${[['pendiente','Nada todavía'],['stock','Solo stock'],['encargado','Encargado'],['dueno','Dueño']].map(([v,l])=>`<option value="${v}"${u.rol===v?' selected':''}>${l}</option>`).join('')}</select>`]))}
+const M={
+cierres:{n:'Cierre de caja',f:[['fecha','Fecha','date'],['caja','Caja: efectivo'],['caja_t','Caja: tarjeta'],['caja_x','Caja: transferencia'],['rep','Repartidores: efectivo'],['rep_t','Repartidores: tarjeta'],['rep_x','Repartidores: transferencia'],['deli','Delivery: efectivo'],['deli_t','Delivery: tarjeta'],['deli_x','Delivery: transferencia'],['ing','Otros ingresos: efectivo'],['ing_t','Otros ingresos: tarjeta'],['ing_x','Otros ingresos: transferencia'],['egr','Egresos'],['nota','Nota','text']]},
+facturas:{n:'Facturas',f:[['fecha','Fecha','date'],['tipo','Tipo',['Compra','Venta']],['quien','Proveedor o cliente','text'],['nro','Número','text'],['n21','Neto al 21%'],['n105','Neto al 10,5%'],['n27','Neto al 27%'],['piva','Percepción IVA'],['pib','Percepción IIBB']]},
+insumos:{n:'Insumos',f:[['fecha','Fecha','date'],['prod','Insumo','text'],['que','Qué pasó',['Recibí','Usé','Conteo']],['como','Cómo se cuenta',['Por kg, litro o unidad','Por bulto o caja']],['cant','Cantidad (kg o bultos)','q'],['cont','Contenido por bulto','q'],['uni','Unidad',['kg','litros','unidades']],['monto','Total pagado'],['tasa','IVA %',['21','10.5','0']],['precio','El precio es',['Sin IVA','Con IVA']],['prov','Proveedor o nota','text']]},
+gastos:{n:'Gastos y boletas',f:[['fecha','Fecha','date'],['cat','Rubro',['Gas','Luz','Seguro camioneta','Sueldos','Alquiler','Combustible','Otro']],['det','Detalle','text'],['periodo','Mes que corresponde','month'],['monto','Importe total'],['iva','IVA incluido'],['vence','Vencimiento','date'],['estado','Estado',['Pagada','Pendiente']]]},
+clientes:{n:'Clientes',f:[['fecha','Alta','date'],['nombre','Nombre o comercio','text'],['tel','WhatsApp o teléfono','text'],['dir','Dirección','text']]},
+cobros:{n:'Restaurantes',f:[['fecha','Fecha de entrega','date'],['rest','Restaurante','text'],['monto','Importe'],['pago','Forma',['Pagó en el momento','Se cobra después']],['cobrar','Cuándo cobrar','date'],['medio','Medio de pago',['Efectivo','Tarjeta','Transferencia']],['estado','Estado',['Pendiente','Cobrado']]]}
+};
+const data={cierres:[],facturas:[],insumos:[],gastos:[],cobros:[],config:[],fijos:[],ingredientes:[],recetas:[],clientes:[],movs:[],users:[]};
+let tab='inicio',db=null,edit=null,ready=new Set();
+const key=t=>String(t||'').trim().toLowerCase();
+const qty=x=>N(x.cant??x.bultos)*((x.como==='Por bulto o caja'||x.bultos!=null)?N(x.cont):1);
+const byTime=()=>[...data.insumos].sort((a,b)=>a.fecha.localeCompare(b.fecha)||N(a.ts)-N(b.ts));
+const unit=x=>{const q=qty(x);return q&&N(x.monto)?N(x.monto)/(x.precio==='Con IVA'?1+N(x.tasa)/100:1)/q:0};
+function ings(){const m={};
+ for(const x of byTime()){const k=key(x.prod),o=m[k]||(m[k]={n:x.prod,uni:x.uni,c:0,f:'',stock:0}),q=qty(x);
+  o.stock=x.que==='Usé'?o.stock-q:x.que==='Conteo'?q:o.stock+q;
+  if((x.que||'Recibí')==='Recibí'&&unit(x)&&x.fecha>=(o.f||'')){o.c=unit(x);o.f=x.fecha;o.uni=x.uni}}
+ return m}
+const table=(h,r)=>r.length?'<div class="box scroll"><table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(c=>'<tr>'+c.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table></div>':'<div class="box">Todavía no hay datos.</div>';
+const btns=(c,id)=>`<button data-a="ed" data-c="${c}" data-id="${esc(id)}">Editar</button> <button data-a="del" data-c="${c}" data-id="${esc(id)}">Borrar</button>`;
+let temp='Alta',ed={};
+const inp=(id,l,v='',t='number',x='')=>`<label>${l}<input id="${id}" type="${t}" step="any" value="${esc(v)}" ${x}></label>`;
+const sel=(id,l,o,v)=>`<label>${l}<select id="${id}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
+const line=(i={})=>`<div class="row ri"><label>Ingrediente<input class="rn" list="ings" value="${esc(i.ing)}"></label><label>Cantidad<input class="rc" type="number" step="any" value="${esc(i.cant)}"></label><button data-a="rm">Quitar</button></div>`;
+const FM=[['kg','Pote 1 kg',1000],['tq','Pote 3/4 kg',750],['md','Pote 1/2 kg',500],['cu','Pote 1/4 kg',250],['cono','Cucurucho',150],['vaso','Vasito',100],['taza','Tacita',80]];
+const SUG=[...FM.map(f=>f[1]),'Cuchara','Servilleta','Envase de lata'];
+const VA=['Todo el helado','Mostrador y delivery','Restaurantes'];
+const step=(t,h,body)=>`<div class="box"><h2>${t}</h2><p class="help">${h}</p>${body}</div>`;
+function costForms(){const g=ed.ingredientes||{},f=ed.fijos||{},r=ed.recetas||{},T=temp.toLowerCase();
+ $('#formbox').innerHTML=`<div class="box row">${['Alta','Baja'].map(t=>`<button data-a="temp" data-id="${t}" class="${t===temp?'main':''}">${t==='Alta'?'Verano':'Invierno'} (temporada ${t.toLowerCase()})</button>`).join('')}</div>`+
+ step('1. ¿Qué pagan todos los meses?','La luz y los que fabrican van a "Todo el helado". Los de mostrador, a "Mostrador y delivery". El repartidor, a "Restaurantes". A los sueldos se les suma solo el aguinaldo.',`<div class="row">${sel('x_t','Qué es',['Sueldo del mes','Sueldo por hora','Luz','Otro'],f.tipo)}${sel('x_va','¿Para qué sirve?',VA,f.va)}${inp('x_n','Nombre',f.nombre,'text')}${inp('x_v','Cuánto se paga (o valor de la hora)',f.valor)}${inp('x_h','Horas al mes (solo por hora)',f.horas)}<button class="main" data-a="fijo">Guardar pago</button></div>`)+
+ step('2. ¿Cuánto trae cada uno y a cuánto lo venden?','Los gramos son un punto de partida: pesen un helado de cada uno y corrijan. El precio de venta es opcional.',FM.map(([k,n,g])=>`<div class="row"><b style="flex:0 0 110px">${n}</b>${inp('k_g'+k,'Gramos de helado')}${inp('k_p'+k,'Precio de venta')}</div>`).join('')+'<p><button class="main" data-a="formatos">Guardar tamaños y precios</button></p>')+
+ step('3. Kilos que fabrican por mes (opcional)','Dejalo vacío y se calcula solo con las latas anotadas en "Entraron latas" en los últimos 30 días.',`<div class="row">${inp('k_kg','Kilos por mes')}<button class="main" data-a="kilos">Guardar kilos</button></div>`)+
+ step('4. ¿Qué lleva cada gusto?','Poné lo que se usa en una tanda y cuántos kilos salen.',`<div class="row">${inp('r_g','Gusto',r.gusto,'text','list="gl"')}${inp('r_r','Kilos que salen',r.rinde)}</div><datalist id="gl">${gustos().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div id="lines">${(r.items||[{}]).map(line).join('')}</div><p><button data-a="add">Sumar otro ingrediente</button> <button class="main" data-a="receta">Guardar receta</button></p>`)}
+function costView(){const I=ings(),cf=data.config.find(x=>x.id==='costos')||{},fm=data.config.find(x=>x.id==='formatos')||{},kl=N(cf.kgL)||1;
+ const F=data.fijos.filter(f=>f.temp===temp),mes=f=>(f.tipo==='Sueldo por hora'?N(f.valor)*N(f.horas):N(f.valor))*(f.tipo.startsWith('Sueldo')?13/12:1);
+ const desde=new Date(Date.now()-30*864e5).toLocaleDateString('sv'),ult=movs().filter(m=>m.fecha>=desde),kilos=a=>sum(a,m=>sum(m.items,i=>i.n*i.l))*kl;
+ const kg=N(cf['kg'+temp])||kilos(ult.filter(m=>m.tipo==='Entrada')),kr=Math.min(kg,kilos(ult.filter(m=>m.tipo==='Salida'&&m.destino!=='Mostrador')));
+ const [ft,fmo,fre]=VA.map(v=>sum(F.filter(f=>(f.va||VA[0])===v),mes)),fb=kg?ft/kg:NaN,xm=kg>kr?fmo/(kg-kr):NaN,xr=kr?fre/kr:0;
+ for(const[id,v]of[['k_kg',cf['kg'+temp]],...FM.flatMap(([k,,g])=>[['k_g'+k,fm['g'+k]??g],['k_p'+k,fm['p'+k]]])]){const e=$('#'+id);if(e&&!e.dataset.dirty&&e!==document.activeElement)e.value=v||''}
+ $('#summary').innerHTML=stats([['Pagos de cada mes',money(sum(F,mes))],['Kilos por mes usados en la cuenta',kg?Math.round(kg)+' kg':'Faltan latas anotadas'],['Gastos en cada kilo',kg?money(fb):'-']]);
+ const pc=n=>I[key(n)]?.c||0,extra=pc('Cuchara')+pc('Servilleta');
+ const cell=(costo,precio,falta)=>falta?'Falta '+falta:money(costo)+(precio?'<br><small>ganan '+money(precio-costo)+'</small>':'');
+ $('#list').innerHTML=`<datalist id="ings">${Object.values(I).map(i=>`<option value="${esc(i.n)}">`).join('')}</datalist><h2>Cuánto les cuesta cada uno</h2>`+table(['Gusto',...FM.map(f=>f[1]),'Lata 4 L','Lata 7 L',''],data.recetas.filter(r=>r.temp===temp).map(r=>{
+  const falta=r.items.find(i=>!pc(i.ing)),ing=sum(r.items,i=>N(i.cant)*pc(i.ing))/N(r.rinde),base=ing+fb;
+  return[esc(r.gusto),...FM.map(([k,n,g])=>cell((base+xm)*N(fm['g'+k]??g)/1000+pc(n)+extra,N(fm['p'+k]),falta?'comprar '+esc(falta.ing):!kg?'kilos':!pc(n)?'compra de '+n.toLowerCase():'')),...[4,7].map(l=>cell((base+xr)*l*kl+pc('Envase de lata'),l*precio(),falta?'comprar '+esc(falta.ing):!kg?'kilos':'')),btns('recetas',r.id)]}))+
+ '<h2>Ingredientes y lo que queda</h2>'+table(['Ingrediente','Queda','Precio sin IVA',''],Object.values(I).map(i=>[esc(i.n),+i.stock.toFixed(2)+' '+esc(i.uni),money(i.c),i.id?btns('ingredientes',i.id):'']))+
+ '<h2>Pagos de cada mes</h2>'+table(['Nombre','Qué es','Para qué','Por mes',''],F.map(f=>[esc(f.nombre),esc(f.tipo),esc(f.va||VA[0]),money(mes(f)),btns('fijos',f.id)]))}
+async function costSave(a){const v=i=>$('#'+i).value.trim();let c,o,id;
+ if(a==='ing'){c='ingredientes';o={nombre:v('i_n'),uni:v('i_u'),costo:N(v('i_c')),fecha:today};if(!o.nombre)throw{m:'Falta el nombre.'};id=ed[c]?.id||data[c].find(x=>key(x.nombre)===key(o.nombre))?.id}
+ if(a==='fijo'){c='fijos';o={temp,va:v('x_va'),tipo:v('x_t'),nombre:v('x_n')||v('x_t'),valor:N(v('x_v')),horas:N(v('x_h'))};id=ed[c]?.id}
+ if(a==='receta'){c='recetas';o={temp,gusto:v('r_g'),rinde:N(v('r_r')),items:[...document.querySelectorAll('.ri')].map(e=>({ing:e.querySelector('.rn').value.trim(),cant:N(e.querySelector('.rc').value)})).filter(i=>i.ing)};
+  if(!o.gusto||!o.rinde||!o.items.length)throw{m:'La receta necesita gusto, rendimiento e ingredientes.'};id=data[c].find(x=>x.temp===temp&&key(x.gusto)===key(o.gusto))?.id||ed[c]?.id}
+ if(a==='formatos'){c='config';id='formatos';o={};for(const[k]of FM){o['g'+k]=N(v('k_g'+k));o['p'+k]=N(v('k_p'+k))}}
+ if(a==='kilos'){c='config';id='costos';o={...data.config.find(x=>x.id===id),['kg'+temp]:N(v('k_kg'))};delete o.id}
+ if(!ready.has(c))throw{m:'Todavía no se conectó con los datos.'};
+ await(id?db.collection(c).doc(id):db.collection(c).doc()).set(o);ed={};costForms();costView()}
+const medio=(c,s)=>sum(['caja','rep','deli','ing'],k=>N(c[k+s])),src=(c,k)=>N(c[k])+N(c[k+'_t'])+N(c[k+'_x']);
+const total=c=>medio(c,'')+medio(c,'_t')+medio(c,'_x')-N(c.egr);
+const CL=[['fecha','Fecha','date'],...[['caja','Caja'],['rep','Repartidores'],['deli','Delivery'],['ing','Otros']].map(([k,l])=>[k,l,'',c=>src(c,k)]),...[['','Efectivo'],['_t','Tarjeta'],['_x','Transferencia']].map(([s,l])=>[s,l,'',c=>medio(c,s)]),['egr','Egresos'],['nota','Nota','text']];
+const iva=f=>N(f.n21)*.21+N(f.n105)*.105+N(f.n27)*.27;
+const fTot=f=>N(f.n21)+N(f.n105)+N(f.n27)+iva(f)+N(f.piva)+N(f.pib);
+const owed=()=>data.cobros.filter(c=>c.pago==='Se cobra después'&&c.estado!=='Cobrado');
+function range(){const a=$('#d1').value||today,m=$('#mode').value;
+ if(m==='dia')return[a,a];if(m==='mes')return[a.slice(0,7)+'-01',a.slice(0,7)+'-31'];
+ if(m==='anio')return[a.slice(0,4)+'-01-01',a.slice(0,4)+'-12-31'];return[a,$('#d2').value||today]}
+const inP=k=>{const[a,b]=range();return data[k].filter(x=>x.fecha>=a&&x.fecha<=b)};
+const stats=a=>'<div class="box stats">'+a.map(([t,v])=>`<span>${t}<b>${v}</b></span>`).join('')+'</div>';
+const CAM={camara:'Cámara',entrada:'Entrada',salida:'Salida'};
+let cart=[],old=[],low=false,oper='';
+const gustos=()=>data.config.find(x=>x.id==='gustos')?.lista||[];
+const precio=()=>N(data.config.find(x=>x.id==='precio')?.litro);
+const movs=()=>[...new Map([...old,...data.movs].map(m=>[m.id,m])).values()];
+function stock(){const t={};for(const m of movs())for(const i of m.items){const k=i.g+'|'+i.l;t[k]=(t[k]||0)+(m.tipo==='Entrada'?i.n:-i.n)}return t}
+function camForms(){cart=[];if(tab==='camara'){$('#formbox').innerHTML=`<div class="box"><button data-a="low">Ver todos o solo los que se acaban</button></div>`;return}
+ const out=tab==='salida';
+ $('#formbox').innerHTML=`<div class="box"><h2>${out?'Salida de':'Entrada a'} cámara</h2><div class="row">${inp('oper','Quién',yo.nombre,'text','readonly')}${out?sel('dest','Destino',['Restaurante o cliente','Mostrador'])+'</div><div class="row" id="vta"><label>Cliente<select id="cli"></select></label>'+inp('repa','Repartidor (opcional)','','text')+sel('pago','Cobro',['Pagó en el momento','Se cobra después'])+sel('med','Medio de pago',['Efectivo','Tarjeta','Transferencia'])+inp('cuando','Cuándo cobrar (si es después)','','date'):''}</div>
+ <div class="row">${inp('code','Escanear o escribir código (F01-4) y Enter','','text')}</div>
+ <div class="row">${inp('num','Latas por cada toque',1)}</div><details class="lista"><summary>🍦 Elegir gusto (tocar para abrir o cerrar)</summary><div id="pick" class="pick"></div></details><div id="cart"></div><button class="main" data-a="mov">Confirmar ${tab}</button></div>`;drawCart()}
+function drawCart(){const L=sum(cart,i=>i.n*i.l);$('#cart').innerHTML=table(['Gusto','Lata','Cantidad',''],cart.map((i,x)=>[esc(i.g),i.l+' L',i.n,`<button data-a="quit" data-id="${x}">Quitar</button>`]))+(tab==='salida'&&rol!=='stock'?`<p>${L} litros = <b>${money(L*precio())}</b>${precio()?'':' (cargá el precio por litro en Restaurantes)'}</p>`:'')}
+function add(g,l,n){if(!g||!(n>0)||!Number.isInteger(n))throw{m:'Elegí gusto y una cantidad entera.'};const i=cart.find(c=>c.g===g&&c.l===l);i?i.n+=n:cart.push({g,l,n});drawCart()}
+const fill=(id,list)=>{const e=$('#'+id);if(!e||e===document.activeElement)return;const v=e.value;e.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('');if(list.includes(v))e.value=v};
+function camView(){const t=stock(),G=gustos(),pk=$('#pick');if(pk&&pk.dataset.n!==G.join()){pk.dataset.n=G.join();pk.innerHTML=G.map((g,i)=>`<div><span>${esc(g)}</span><button data-a="addl" data-id="${i}" data-l="4">4 L</button><button data-a="addl" data-id="${i}" data-l="7">7 L</button></div>`).join('')}fill('cli',data.clientes.map(c=>c.nombre));
+ if(tab!=='camara'){$('#summary').innerHTML='';$('#list').innerHTML=G.length?'':'<div class="box">Primero cargá la lista de gustos en Cámara.</div>';return}
+ const all=G.flatMap(g=>[4,7].map(l=>[g,l,t[g+'|'+l]||0]));
+ $('#summary').innerHTML=stats([['Latas en cámara',sum(all,a=>a[2])],['De 4 L',sum(all.filter(a=>a[1]===4),a=>a[2])],['De 7 L',sum(all.filter(a=>a[1]===7),a=>a[2])]]);
+ if(document.activeElement?.id==='lista')return;
+ $('#list').innerHTML='<div class="cards">'+all.filter(a=>!low||a[2]<=5).map(([g,l,n])=>`<div class="card ${n>25?'ok':n>5?'poco':n>0?'fin':'cero'}">${esc(g)}<br>${l} L<b>${n} latas</b>${n>25?'Hay bastante':n>5?'Queda poco':n>0?'Se está acabando':'Sin stock'}</div>`).join('')+'</div>'+
+ `<div class="box"><h2>Lista de gustos</h2><p>Uno por renglón. El primero es F01, el segundo F02, etc.</p><textarea id="lista" rows="8">${esc((G.length?G:["1. Americana", "2. Vainilla", "3. Crema con almendra", "4. Crema rusa", "5. Crema moka", "6. Crema del cielo", "7. Crema tramontana", "8. Crema Oreo", "9. Granizado", "10. Súper sambayón", "11. Sambayón con almendras", "12. Sambayón italiano", "13. Chocolate", "14. Mousse de chocolate", "15. Chocolate suizo", "16. Chocolate especial", "17. Chocolate con almendra", "18. Chocolate con pasas al rhum", "19. Selva negra", "20. Chocolate blanco", "21. Dulce de leche", "22. Dulce de leche granizado", "23. Dulce de leche con nuez", "24. Dulce de leche súper", "25. Menta granizada", "26. Flan con dulce de leche", "27. Nocciola / Nutella", "28. Kinder / Tiramisú", "29. Chocolate Dubái", "30. Coco", "31. Marroc", "32. Banana", "33. Banana split", "34. Bananita Dolca", "35. Frutilla a la crema", "36. Cerezas a la crema", "37. Pomelo", "38. Durazno", "39. Frutilla", "40. Naranja", "41. Limón / Lemon Pie", "42. Ananá", "43. Frambuesa", "44. Maracuyá c/ mango", "45. F. del bosque", "46. Kinotos al whisky", "47. Maracuyá", "48. Pistachio"]).join('\n'))}</textarea><p><button class="main" data-a="gus">Guardar gustos</button></p></div><h2>Historial</h2>`+
+ table(['Fecha','Tipo','Destino','Latas','Empleado',''],movs().sort((a,b)=>b.ts-a.ts).slice(0,30).map(m=>[esc(m.fecha),esc(m.tipo),esc(m.cliente||m.destino||'-'),m.items.map(i=>`${+i.n} ${esc(i.g)} ${+i.l} L`).join(', '),esc(m.operador),btns('movs',m.id).replace(/<button data-a="ed".*?<\/button>/,'')]))}
+async function camAct(a,b){const v=i=>$('#'+i)?.value.trim()||'';
+ if(a==='gus'){const lista=[...new Set(v('lista').split('\n').map(x=>x.trim()).filter(Boolean))];await db.collection('config').doc('gustos').set({lista})}
+ if(a==='precio')await db.collection('config').doc('precio').set({litro:N(v('pl'))});
+ if(a==='cobrar'){const m=$('#m_'+b.dataset.n).value;for(const c of owed().filter(c=>c.rest===b.dataset.id)){const{id,...o}=c;await db.collection('cobros').doc(id).set({...o,estado:'Cobrado',medio:m})}}
+ if(a==='mov'){if(!ready.has('movs'))throw{m:'Todavía no se conectó con los datos.'};if(!cart.length)throw{m:'Agregá al menos una lata.'};
+  const out=tab==='salida',venta=out&&v('dest')!=='Mostrador',t=stock();
+  if(out&&cart.some(i=>(t[i.g+'|'+i.l]||0)<i.n))throw{m:'No hay tantas latas en cámara.'};
+  if(venta&&(!v('cli')||(rol!=='stock'&&!precio())))throw{m:'Falta el cliente o el precio por litro.'};
+  if(rol!=='stock'&&venta&&v('pago')==='Se cobra después'&&!v('cuando'))throw{m:'Poné cuándo hay que cobrar.'};
+  oper=v('oper');const ref=db.collection('movs').doc();
+  if(venta)await db.collection('cobros').doc(ref.id).set(rol==='stock'?{fecha:today,rest:v('cli'),litros:sum(cart,i=>i.n*i.l),monto:0,pago:'Se cobra después',cobrar:today,medio:'Efectivo',estado:'Pendiente'}:{fecha:today,rest:v('cli'),monto:sum(cart,i=>i.n*i.l)*precio(),pago:v('pago'),cobrar:v('pago')==='Se cobra después'?v('cuando'):'',medio:v('med'),estado:v('pago')==='Se cobra después'?'Pendiente':'Cobrado'});
+  await ref.set({fecha:today,ts:Date.now(),tipo:out?'Entrada'.replace('Entrada','Salida'):'Entrada',destino:out?v('dest'):'',cliente:venta?v('cli'):'',repartidor:venta?v('repa'):'',operador:yo.nombre,uid:yo.uid,creado:firebase.firestore.FieldValue.serverTimestamp(),items:cart});
+  camForms();camView()}}
+function cuentas(){const R=[...new Set(data.cobros.map(c=>c.rest))];
+ return `<div class="box row">${inp('pl','Precio por litro de lata',precio()||'')}<button class="main" data-a="precio">Guardar precio</button></div>`+table(['Restaurante','Vendido','Cobrado','Saldo','Vence',''],R.map((r,n)=>{const a=data.cobros.filter(c=>c.rest===r),p=owed().filter(c=>c.rest===r),deb=sum(p,c=>N(c.monto)),tot=sum(a,c=>N(c.monto));
+ return[esc(r),money(tot),money(tot-deb),'<b>'+money(deb)+'</b>',esc(p.map(c=>c.cobrar).sort()[0]||'-'),deb?`<select id="m_${n}"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select> <button data-a="cobrar" data-n="${n}" data-id="${esc(r)}">Cobrar</button>`:'Al día']}))}
+const NOM={inicio:'Inicio',cierres:'Cerrar la caja',facturas:'Facturas e IVA',insumos:'Compras e insumos',gastos:'Gastos y boletas',clientes:'Clientes',cobros:'Cobrar a restaurantes',costos:'Costo del helado',camara:'Stock en cámara',entrada:'Entraron latas',salida:'Salieron latas',usuarios:'Usuarios'};
+const HELP={cierres:'Al final del día, contá la plata y anotá cuánto hay de cada forma de pago. Lo que no hubo, dejalo vacío.',facturas:'Copiá los importes de cada factura. "Compra" es la que te dieron y "Venta" la que hicieron ustedes.',insumos:'Cada vez que llega mercadería elegí "Recibí". Cuando la usan, "Usé". Si contaron lo que hay, "Conteo".',gastos:'Todo lo que se paga: luz, gas, sueldos, seguro. Si todavía no lo pagaron, poné "Pendiente" y la fecha de vencimiento.',clientes:'Los restaurantes y comercios que les compran.',cobros:'Acá se ve quién debe plata. Cuando paga, tocá "Cobrar".',costos:'Los precios salen solos de las compras. Los cucuruchos, vasitos y potes también se cargan en "Compras e insumos". El resultado aparece abajo.',camara:'Cuántas latas hay de cada gusto.',entrada:'Cuando guardan latas en la cámara, tocá el tamaño de cada gusto y después "Confirmar".',salida:'Cuando sacan latas de la cámara, elegí a dónde van, tocá los gustos y "Confirmar".'};
+const tiles=a=>'<div class="home">'+a.filter(([k])=>can(k)).map(([k,i,t])=>`<button data-tab="${k}"><span>${i}</span><b>${t}</b></button>`).join('')+'</div>';
+function home(){$('#formbox').innerHTML='<h2>Todos los días</h2>'+tiles([['cierres','💵','Cerrar la caja'],['entrada','📥','Guardé latas'],['salida','📤','Saqué latas'],['cobros','🍽️','Me tienen que pagar'],['insumos','📦','Llegó mercadería'],['gastos','🧾','Cuentas y sueldos']])+'<h2>Para consultar</h2>'+tiles([['camara','🍦','¿Qué helado hay?'],['costos','🧮','¿Cuánto me cuesta?'],['facturas','📄','Facturas e IVA'],['clientes','👥','Clientes'],['usuarios','🔑','Usuarios']])}
+function form(){const v=edit||{};
+ $('#formbox').innerHTML=`<div class="box"><h2>${edit?'Corregir':'Anotar'}</h2><div class="row ${tab==='cierres'?'cierre':''}">`+M[tab].f.map(([k,l,t])=>{
+ const val=v[k]??(k==='fecha'?today:'');
+ return`<label>${l}`+(k==='prod'?`<input id="f_prod" list="sug" value="${esc(val)}"><datalist id="sug">${[...new Set([...SUG,...data.insumos.map(x=>x.prod)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:Array.isArray(t)?`<select id="f_${k}">${t.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="f_${k}" type="${t&&t!=='q'?t:'number'}" ${t&&t!=='q'?'':'step="any" inputmode="decimal"'} value="${esc(val)}">`)+'</label>'}).join('')+
+ `<button class="main" data-a="save">${edit?'Guardar cambios':'Guardar'}</button>${edit?'<button data-a="cancel">Cancelar</button>':''}</div></div>`}
+function cal(c){const d=c.cobrar.replace(/-/g,''),n=new Date(c.cobrar+'T12:00');n.setDate(n.getDate()+1);
+ return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Cobrar a '+c.rest+' '+money(c.monto))+'&dates='+d+'/'+n.toLocaleDateString('sv').replace(/-/g,'')}
+function refresh(){
+ const due=owed().filter(c=>!c.cobrar||c.cobrar<=today),lim=new Date(Date.now()+3*864e5).toLocaleDateString('sv'),
+ bol=data.gastos.filter(g=>g.estado==='Pendiente'&&g.vence&&g.vence<=lim);
+ $('#alerts').innerHTML=due.map(c=>`<div class="box alert">⏰ Cobrar a ${esc(c.rest)}: ${money(c.monto)} (${esc(c.cobrar||'sin fecha')})</div>`).join('')+bol.map(g=>`<div class="box alert">Boleta por vencer: ${esc(g.cat)} ${money(g.monto)}, vence ${esc(g.vence)}</div>`).join('');
+ if(tab==='costos')return costView();
+ if(tab==='usuarios')return usuarios();
+ if(tab==='inicio')return;
+ if(CAM[tab])return camView();
+ const rows=tab==='clientes'?data.clientes:tab==='cobros'?[...new Set([...owed(),...inP('cobros')])]:inP(tab);
+ const G=inP('gastos'),ci=sum(inP('cierres'),total);let s=[];
+ if(tab==='cierres')s=[['Caja neta del período',money(ci)],['Efectivo',money(sum(rows,x=>medio(x,'')))],['Tarjeta',money(sum(rows,x=>medio(x,'_t')))],['Transferencia',money(sum(rows,x=>medio(x,'_x')))],['Repartidores',money(sum(rows,x=>src(x,'rep')))],['Delivery',money(sum(rows,x=>src(x,'deli')))],['Egresos',money(sum(rows,x=>N(x.egr)))],['Efectivo menos egresos',money(sum(rows,x=>medio(x,'')-N(x.egr)))],['Caja menos gastos e insumos',money(ci-sum(G,x=>N(x.monto))-sum(inP('insumos'),x=>N(x.monto)))]];
+ if(tab==='cierres'&&rol!=='dueno')s=s.filter(x=>x[0]!=='Caja menos gastos e insumos');
+ if(tab==='facturas'){const V=rows.filter(f=>f.tipo==='Venta'),C=rows.filter(f=>f.tipo!=='Venta'),deb=sum(V,iva),cre=sum(C,iva)+sum(G,g=>N(g.iva)),per=sum(C,f=>N(f.piva)),r=deb-cre-per;
+  s=[['IVA ventas',money(deb)],['IVA compras y gastos',money(cre)],['Percepciones IVA',money(per)],[r>=0?'IVA a pagar (estimado)':'Saldo a favor (estimado)',money(Math.abs(r))]]}
+ if(tab==='insumos'){s=[['Comprado en el período',money(sum(rows,x=>N(x.monto)))]];for(const i of Object.values(ings()))s.push(['Stock de '+esc(i.n),+i.stock.toFixed(2)+' '+esc(i.uni)])}
+ if(tab==='cobros')s=[['Pendiente de cobro',money(sum(owed(),x=>N(x.monto)))]];
+ let cta='';if(tab==='cobros')cta=cuentas();
+ let extra='';
+ if(tab==='gastos'){s=[['Gastos del período',money(sum(G,x=>N(x.monto)))]];
+  if($('#mode').value!=='anio'){const m=range()[0].slice(0,7),h=new Date(+m.slice(0,4),+m.slice(5),0).getDate()*24;let est=0;
+   for(const c of['Luz','Sueldos']){let t=sum(data.gastos.filter(g=>g.cat===c&&(g.periodo||g.fecha.slice(0,7))===m),g=>N(g.monto)),o='';
+    if(!t){t=sum(data.fijos.filter(f=>f.temp===temp&&f.tipo.startsWith(c==='Luz'?'Luz':'Sueldo')),f=>f.tipo==='Sueldo por hora'?N(f.valor)*N(f.horas):N(f.valor));est+=t;o=t?' (estimado)':''}
+    s.push([c+' del mes'+o,money(t)],[c+' por día'+o,money(t/h*24)],[c+' por hora'+o,money(t/h)])}
+   const latas=N(data.config.find(x=>x.id===m)?.latas)||sum(movs().filter(v=>v.tipo==='Entrada'&&v.fecha.startsWith(m)),v=>sum(v.items,i=>i.n)),all=sum(G,x=>N(x.monto))+sum(inP('insumos'),x=>N(x.monto))+est;
+   if($('#mode').value==='mes')s.push(['Costo por lata',latas?money(all/latas):'Faltan las latas']);
+   extra=`<div class="box row"><label>Latas producidas en ${m}<input id="latas" type="number" value="${latas||''}"></label><button data-a="latas" data-id="${m}">Guardar latas</button></div>`}}
+ if(!['latas','pl'].includes(document.activeElement?.id))$('#summary').innerHTML=(s.length?stats(s):'')+cta+extra;
+ const cols=tab==='cierres'?CL:M[tab].f;
+ const calc={cierres:['Total',x=>money(total(x))],facturas:['Total',x=>money(fTot(x))],insumos:['Costo unitario sin IVA',x=>unit(x)?money(unit(x))+' por '+esc(x.uni):'-']}[tab];
+ const cell=(x,[k,,t,fn])=>!t?money(fn?fn(x):x[k]):esc(x[k]);
+ $('#list').innerHTML=rows.length?`<div class="box scroll"><table><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${calc?`<th>${calc[0]}</th>`:''}<th></th></tr>`+rows.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(x=>`<tr>${cols.map(c=>`<td>${cell(x,c)}</td>`).join('')}${calc?`<td><b>${calc[1](x)}</b></td>`:''}<td>${tab==='cobros'&&x.cobrar&&x.estado!=='Cobrado'?`<a href="${cal(x)}" target="_blank" rel="noopener">Agendar alarma</a> `:''}<button data-a="edit" data-id="${esc(x.id)}">Editar</button> <button data-a="del" data-id="${esc(x.id)}">Borrar</button></td></tr>`).join('')+'</table></div>':'<div class="box">No hay cargas en este período. Usá el formulario de arriba.</div>'}
+function go(k){if(!can(k))k='inicio';tab=k;edit=null;ed={};$('#period').hidden=k==='inicio'||k==='usuarios'||k==='costos'||k==='clientes'||!!CAM[k];$('#list').innerHTML=$('#summary').innerHTML='';$('#nav').innerHTML=k==='inicio'?'':`<button class="main" data-tab="inicio">⬅ Volver al inicio</button><h2>${NOM[k]}</h2>`;$('#help').textContent=HELP[k]||'';k==='inicio'?home():k==='usuarios'?usuarios():k==='costos'?costForms():CAM[k]?camForms():form();refresh()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab)return go(b.dataset.tab);
+ const a=b.dataset.a,id=b.dataset.id,col=b.dataset.c||tab;
+ if(a==='low'){low=!low;return camView()}
+ if(a==='quit'){cart.splice(+id,1);return drawCart()}
+ if(a==='addl'){try{add(gustos()[id],+b.dataset.l,N($('#num').value));$('#msg').textContent=''}catch(x){$('#msg').textContent=x.m}return}
+ if(a==='temp'){temp=id;ed={};costForms();return refresh()}
+ if(a==='add')return $('#lines').insertAdjacentHTML('beforeend',line());
+ if(a==='rm')return b.parentElement.remove();
+ if(a==='ed'){ed={[col]:data[col].find(x=>x.id===id)};costForms();refresh();return $('#formbox').scrollIntoView()}
+ if(a==='cancel'){edit=null;return form()}
+ if(a==='edit'){edit=data[tab].find(x=>x.id===id);form();return $('#formbox').scrollIntoView()}
+ if(a==='del'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro?';return}
+ if(!db||(M[tab]&&!ready.has(tab))){$('#msg').textContent='Todavía no se conectó con los datos, así que no se guardó.';return}
+ b.disabled=true;
+ try{
+  if(a==='del')await db.collection(col).doc(id).delete();
+  if(a==='del'&&col==='movs')await db.collection('cobros').doc(id).delete();
+  if(['gus','precio','cobrar','mov'].includes(a))await camAct(a,b);
+  if(['fijo','receta','kilos','formatos'].includes(a))await costSave(a);
+  if(a==='latas')await db.collection('config').doc(id).set({latas:N($('#latas').value)});
+  if(a==='save'){const o={};for(const[k,,t]of M[tab].f){const v=$('#f_'+k).value;o[k]=t&&t!=='q'?v:N(v)}
+   if(tab==='insumos'){o.ts=edit?.ts||Date.now();o.prod=o.prod.trim();if(!o.prod)throw{m:'Falta el insumo.'};if(o.que!=='Recibí')o.monto=0;if(o.como==='Por bulto o caja'&&!o.cont)throw{m:'Poné cuánto trae cada bulto.'}}
+   if(!o.fecha)throw{m:'Falta la fecha.'};
+   if(o.pago==='Se cobra después'&&!o.cobrar)throw{m:'Poné cuándo hay que cobrar.'};
+   const ref=edit?db.collection(tab).doc(edit.id):db.collection(tab).doc();await ref.set(o);edit=null;form()}
+  $('#msg').textContent=a==='del'?'🗑️ Borrado':'✅ Guardado';setTimeout(()=>$('#msg').textContent='',3000)
+ }catch(x){$('#msg').textContent=x.m||'No se pudo guardar. Revisá la conexión y que tengas permiso para cargar.'}
+ b.disabled=false});
+document.addEventListener('input',e=>{const r=e.target.closest('.cierre');if(!r)return;const n=id=>+$('#f_'+id)?.value||0;
+ let t=-n('egr');for(const k of['caja','rep','deli','ing'])t+=n(k)+n(k+'_t')+n(k+'_x');$('#msg').textContent='Total: '+money(t)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='code')return;const m=e.target.value.trim().match(/^f(\d+)-?([47])$/i),g=m&&gustos()[m[1]-1];
+ if(g){add(g,+m[2],1);$('#msg').textContent=''}else $('#msg').textContent='Código no reconocido.';e.target.value=''});
+document.addEventListener('change',e=>{if(e.target.id==='dest')$('#vta').hidden=e.target.value==='Mostrador'});
+document.addEventListener('input',e=>{if(e.target.id?.startsWith('k_'))e.target.dataset.dirty=1});
+$('#period').addEventListener('change',()=>{const r=$('#mode').value==='rango';$('#l2').hidden=!r;refresh()});
+const root=document.documentElement,pintar=t=>{root.dataset.theme=t;$('#tema').textContent=t==='dark'?'☀️ Claro':'🌙 Oscuro'};
+let guardado;try{guardado=localStorage.getItem('tema')}catch(e){}
+pintar(guardado||root.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#tema').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';pintar(t);try{localStorage.setItem('tema',t)}catch(e){}};
+$('#d1').value=$('#d2').value=today;go(tab);
+firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth();
+$('#login').onsubmit=async e=>{e.preventDefault();$('#aviso').textContent='Entrando…';try{await auth.signInWithEmailAndPassword($('#mail').value,$('#clave').value)}catch(x){$('#aviso').textContent='Correo o contraseña incorrectos, o no hay conexión.'}};
+$('#salir').onclick=()=>auth.signOut().then(()=>location.reload());
+document.addEventListener('change',e=>{const u=e.target.dataset.u;if(u)db.collection('users').doc(u).update({rol:e.target.value}).then(()=>$('#msg').textContent='✅ Guardado').catch(()=>$('#msg').textContent='No se pudo guardar.')});
+const fallo=()=>$('#msg').textContent='No se pudieron leer algunos datos.';
+function escuchar(k){
+ if(k==='config'&&rol==='stock')return db.collection(k).doc('gustos').onSnapshot(d=>{data.config=d.exists?[{...d.data(),id:d.id}]:[];ready.add(k);refresh()},fallo);
+ const q=k==='movs'?db.collection(k).orderBy('ts','desc').limit(1000):M[k]?db.collection(k).orderBy('fecha','desc').limit(1000):db.collection(k).limit(1000);
+ q.onSnapshot(s=>{data[k]=s.docs.map(d=>({...d.data(),id:d.id}));ready.add(k);
+  if(k==='movs'&&s.size>=1000&&!old.length)(async()=>{let p=s,all=[];while(p.size>=1000){p=await q.where('ts','<',p.docs[p.size-1].data().ts).get();all.push(...p.docs.map(d=>({...d.data(),id:d.id})))}old=all;refresh()})();
+  if(rol!=='stock'&&precio())for(const c of data.cobros)if(c.litros&&!c.monto)db.collection('cobros').doc(c.id).update({monto:c.litros*precio()});
+  $('#msg').textContent=$('#msg').textContent.startsWith('Conectando')?'':$('#msg').textContent;refresh()},fallo)}
+auth.onAuthStateChanged(async u=>{if(!u){document.body.className='fuera';return}
+ try{db=firebase.firestore();const ref=db.collection('users').doc(u.uid);let d=await ref.get();
+  if(!d.exists){await ref.set({nombre:u.email.split('@')[0],email:u.email,rol:'pendiente'});d=await ref.get()}
+  yo={...d.data(),uid:u.uid};if(!['dueno','encargado','stock'].includes(yo.rol)){$('#aviso').textContent='Tu usuario todavía no tiene permiso. Avisale al dueño.';return}
+  rol=yo.rol;document.body.className=rol;go('inicio');
+  const todo=Object.keys(data);for(const k of rol==='dueno'?todo:rol==='encargado'?['cierres','insumos','cobros','clientes','movs','config']:['movs','clientes','config'])escuchar(k)
+ }catch(x){$('#aviso').textContent='No se pudo conectar. Revisá la configuración y las reglas.'}});
+</script></body></html>
