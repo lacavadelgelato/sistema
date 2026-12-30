@@ -260,7 +260,7 @@ function refresh(){
  if(tab==='gastos'){const caja=sum(inP('cierres'),x=>N(x.egr));s=[['Gastos del período',money(sum(G,x=>N(x.monto))+caja)],['De eso, pagado con la caja',money(caja)]];
   if($('#mode').value!=='anio'){const m=range()[0].slice(0,7),h=new Date(+m.slice(0,4),+m.slice(5),0).getDate()*24;let est=0;
    for(const c of['Luz','Sueldos']){let t=sum(data.gastos.filter(g=>g.cat===c&&mm(g)===m),g=>N(g.monto)),o='';
-    s.push([c+' del mes'+o,money(t)],[c+' por día'+o,money(t/h*24)],[c+' por hora'+o,money(t/h)])}
+    s.push([c+' del mes'+o,money(t)],[c+' por día'+o,money(t/h*24)]);if(c==='Luz')s.push(['Luz por hora',money(t/h)]);else for(const g of data.gastos.filter(g=>g.cat===c&&mm(g)===m&&N(g.horas)))s.push(['La hora de '+esc(g.det),money(N(g.monto)/N(g.horas))])}
    const latas=N(data.config.find(x=>x.id===m)?.latas)||sum(movs().filter(v=>v.tipo==='Entrada'&&v.fecha.startsWith(m)),v=>sum(v.items,i=>i.n)),all=sum(G,x=>N(x.monto))+sum(inP('insumos'),x=>N(x.monto))+sum(inP('cierres'),x=>N(x.egr))+est;
    if($('#mode').value==='mes')s.push(['Costo por lata',latas?money(all/latas):'Faltan las latas']);
    extra=`<div class="box row"><label>Latas producidas en ${m}<input id="latas" type="number" value="${latas||''}"></label><button data-a="latas" data-id="${m}">Guardar latas</button></div>`}}
