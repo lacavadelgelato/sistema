@@ -91,7 +91,7 @@ const M={
 cierres:{n:'Cierre de caja',f:[['fecha','Fecha','date'],['caja','Caja: efectivo'],['caja_t','Caja: tarjeta'],['caja_x','Caja: transferencia'],['deli','Delivery: efectivo'],['deli_t','Delivery: tarjeta'],['deli_x','Delivery: transferencia'],['ing','Otros ingresos: efectivo'],['ing_t','Otros ingresos: tarjeta'],['ing_x','Otros ingresos: transferencia'],['egr','Gastos pagados con la caja'],['egrdet','¿En qué se gastó?','text'],['nota','Nota','text']]},
 facturas:{n:'Facturas',f:[['fecha','Fecha','date'],['tipo','Tipo',['Compra','Venta']],['quien','Proveedor o cliente','text'],['nro','Número','text'],['n21','Neto al 21%'],['n105','Neto al 10,5%'],['n27','Neto al 27%'],['piva','Percepción IVA'],['pib','Percepción IIBB']]},
 insumos:{n:'Insumos',f:[['fecha','Fecha','date'],['prod','Insumo','text'],['que','Qué pasó',['Recibí','Usé','Conteo']],['como','Cómo se cuenta',['Por kg, litro o unidad','Por bulto o caja']],['cant','Cantidad (kg o bultos)','q'],['cont','Contenido por bulto','q'],['uni','Unidad',['kg','litros','unidades']],['monto','Total pagado'],['tasa','IVA %',['21','10.5','27','0']],['precio','El precio es',['Sin IVA','Con IVA']],['prov','Proveedor o nota','text']]},
-gastos:{n:'Gastos y boletas',f:[['fecha','Fecha','date'],['cat','Rubro',['Gas','Luz','Seguro camioneta','Sueldos','Alquiler','Combustible','Otro']],['det','Nombre o detalle','text'],['va','¿Para qué sirve? (para el costo)',['Todo el helado','Mostrador y delivery','Restaurantes','No contar en el costo']],['horas','Horas del mes (solo sueldos)','q'],['periodo','Mes que corresponde','month'],['monto','Importe total'],['iva','IVA incluido'],['vence','Vencimiento','date'],['estado','Estado',['Pagada','Pendiente']]]},
+gastos:{n:'Gastos y boletas',f:[['fecha','Fecha','date'],['cat','Rubro',['Elegí el rubro','Gas','Luz','Seguro camioneta','Sueldos','Alquiler','Combustible','Otro']],['det','Nombre o detalle','text'],['va','¿Para qué sirve? (para el costo)',['Todo el helado','Mostrador y delivery','Restaurantes','No contar en el costo']],['horas','Horas del mes (solo sueldos)','q'],['periodo','Mes que corresponde','month'],['monto','Importe total'],['iva','IVA incluido'],['vence','Vencimiento','date'],['estado','Estado',['Pagada','Pendiente']]]},
 retiros:{n:'Retiros',f:[['fecha','Fecha','date'],['tipo','Qué es',['Retiro de caja','Adelanto de sueldo']],['quien','¿A quién?','text'],['monto','Monto'],['medio','Cómo se dio',['Efectivo','Transferencia']],['nota','Nota','text']]},
 clientes:{n:'Clientes',f:[['fecha','Alta','date'],['nombre','Nombre o comercio','text'],['tel','WhatsApp o teléfono','text'],['dir','Dirección','text']]},
 cobros:{n:'Restaurantes',f:[['fecha','Fecha de entrega','date'],['rest','Restaurante','text'],['monto','Importe'],['pago','Forma',['Pagó en el momento','Se cobra después']],['cobrar','Cuándo cobrar','date'],['medio','Medio de pago',['Efectivo','Tarjeta','Transferencia']],['estado','Estado',['Pendiente','Cobrado']]]}
@@ -123,19 +123,19 @@ function costForms(){const g=ed.ingredientes||{},f=ed.fijos||{},r=ed.recetas||{}
  step('2. Kilos que fabrican por mes (opcional)','Dejalo vacío y se calcula solo con las latas anotadas en "Entran latas" en los últimos 30 días.',`<div class="row">${inp('k_kg','Kilos por mes')}<button class="main" data-a="kilos">Guardar kilos</button></div>`)+
  step('3. ¿Qué lleva cada gusto?','Poné lo que se usa en una tanda y cuántos kilos salen.',`<div class="row">${inp('r_g','Gusto',r.gusto,'text','list="gl"')}${inp('r_r','Kilos que salen',r.rinde)}</div><datalist id="gl">${gustos().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div id="lines">${(r.items||[{}]).map(line).join('')}</div><p><button data-a="add">Sumar otro ingrediente</button> <button class="main" data-a="receta">Guardar receta</button></p>`)}
 function costView(){const I=ings(),cf=data.config.find(x=>x.id==='costos')||{},fm=data.config.find(x=>x.id==='formatos')||{},kl=N(cf.kgL)||1;
- const F=fijosDeGastos(),mes=f=>f.valor;
+ const F=fijosDeGastos(),mes=f=>f.valor,dd=new Date(+today.slice(0,4),+today.slice(5,7),0).getDate();
  const desde=new Date(Date.now()-30*864e5).toLocaleDateString('sv'),ult=movs().filter(m=>m.fecha>=desde),kilos=a=>sum(a,m=>sum(m.items,i=>i.n*i.l))*kl;
  const kg=N(cf['kg'+temp])||kilos(ult.filter(m=>m.tipo==='Entrada')),kr=Math.min(kg,kilos(ult.filter(m=>m.tipo==='Salida'&&m.destino!=='Mostrador')));
  const [ft,fmo,fre]=VA.map(v=>sum(F.filter(f=>(f.va||VA[0])===v),mes)),fb=kg?ft/kg:NaN,xm=kg>kr?fmo/(kg-kr):NaN,xr=kr?fre/kr:0;
  for(const[id,v]of[['k_kg',cf['kg'+temp]],...FM.flatMap(([k,,g])=>[['k_g'+k,fm['g'+k]??g],['k_p'+k,fm['p'+k]]])]){const e=$('#'+id);if(e&&!e.dataset.dirty&&e!==document.activeElement)e.value=v||''}
- $('#summary').innerHTML=stats([['Pagos de cada mes',money(sum(F,mes))],['Kilos por mes usados en la cuenta',kg?Math.round(kg)+' kg':'Faltan latas anotadas'],['Gastos en cada kilo',kg?money(fb):'-']]);
+ $('#summary').innerHTML=stats([['Pagos de cada mes',money(sum(F,mes))],['Por día',money(sum(F,mes)/dd)],['Por hora (24 h)',money(sum(F,mes)/dd/24)],['Kilos por mes usados en la cuenta',kg?Math.round(kg)+' kg':'Faltan latas anotadas'],['Gastos en cada kilo',kg?money(fb):'-']]);
  const pc=n=>I[key(n)]?.c||0,extra=pc('Cuchara')+pc('Servilleta');
  const cell=(costo,precio,falta)=>falta?'Falta '+falta:money(costo)+(precio?'<br><small>ganan '+money(precio-costo)+'</small>':'');
  $('#list').innerHTML=`<datalist id="ings">${Object.values(I).map(i=>`<option value="${esc(i.n)}">`).join('')}</datalist><h2>Cuánto les cuesta cada uno</h2>`+table(['Gusto',...FM.map(f=>f[1]),'Lata 4 L','Lata 7 L',''],data.recetas.filter(r=>r.temp===temp).map(r=>{
   const falta=r.items.find(i=>!pc(i.ing)),ing=sum(r.items,i=>N(i.cant)*pc(i.ing))/N(r.rinde),base=ing+fb;
   return[esc(r.gusto),...FM.map(([k,n,g])=>cell((base+xm)*N(fm['g'+k]??g)/1000+pc(n)+extra,N(fm['p'+k]),falta?'comprar '+esc(falta.ing):!kg?'kilos':!pc(n)?'compra de '+n.toLowerCase():'')),...[4,7].map(l=>cell((base+xr)*l*kl+pc('Envase de lata'),l*precio(),falta?'comprar '+esc(falta.ing):!kg?'kilos':'')),btns('recetas',r.id)]}))+
  '<h2>Ingredientes y lo que queda</h2>'+table(['Ingrediente','Queda','Precio sin IVA',''],Object.values(I).map(i=>[esc(i.n),+i.stock.toFixed(2)+' '+esc(i.uni),money(i.c),i.id?btns('ingredientes',i.id):'']))+
- '<h2>Pagos de cada mes</h2>'+table(['Nombre','Qué es','Para qué','Por mes','La hora','Boleta o sueldo de'],F.map(f=>[esc(f.nombre),esc(f.tipo),esc(f.va||VA[0]),money(mes(f)),f.tipo.startsWith('Sueldo')&&N(f.horas)?money(mes(f)/f.horas):'-',esc(f.mes)]))}
+ '<h2>Pagos de cada mes</h2>'+table(['Nombre','Qué es','Para qué','Por mes','Por día','La hora','Boleta o sueldo de'],F.map(f=>[esc(f.nombre),esc(f.tipo),esc(f.va||VA[0]),money(mes(f)),money(mes(f)/dd),f.tipo.startsWith('Sueldo')&&N(f.horas)?money(mes(f)/f.horas):'-',esc(f.mes)]))}
 async function costSave(a){const v=i=>$('#'+i).value.trim();let c,o,id;
  if(a==='ing'){c='ingredientes';o={nombre:v('i_n'),uni:v('i_u'),costo:N(v('i_c')),fecha:today};if(!o.nombre)throw{m:'Falta el nombre.'};id=ed[c]?.id||data[c].find(x=>key(x.nombre)===key(o.nombre))?.id}
  if(a==='fijo'){c='fijos';o={temp,va:v('x_va'),tipo:v('x_t'),nombre:v('x_n')||v('x_t'),valor:N(v('x_v')),horas:N(v('x_h'))};id=ed[c]?.id}
@@ -210,7 +210,7 @@ async function guardarFactura(){const L=leer(),prov=$('#fc_p').value.trim(),nro=
  L.forEach((l,n)=>lote.set(db.collection('insumos').doc(),{...l,fecha,que:'Recibí',como:'Por bulto o caja',precio:'Sin IVA',prov,nro,fid:f.id,ts:Date.now()+n}));
  await lote.commit();form()}
 document.addEventListener('input',e=>{if(!e.target.closest('#fac'))return;const f=sumas(leer());$('#fc_t').innerHTML='Total de la factura: <b>'+money(fTot(f))+'</b>. Compará con el papel.'});
-const mm=g=>g.periodo||g.fecha.slice(0,7);
+const mm=g=>{const p=String(g.periodo||'');if(/^\d{4}-\d{2}$/.test(p))return p;const m=p.match(/^(\d{1,2})\D+(\d{4})$/);return m?m[2]+'-'+m[1].padStart(2,'0'):g.fecha.slice(0,7)};
 const hace=n=>{const h=new Date();h.setDate(1);h.setMonth(h.getMonth()-n);return h.toLocaleDateString('sv').slice(0,7)};
 function fijosDeGastos(){const g={},desde=hace(2);for(const x of data.gastos){const m=mm(x);if(m<desde||m>hace(0))continue;const k=['Luz','Gas'].includes(x.cat)?x.cat:x.cat+'|'+key(x.det);
  if(!g[k]||m>g[k].m)g[k]={m,l:[x]};else if(m===g[k].m)g[k].l.push(x)}
@@ -233,7 +233,7 @@ function home(){$('#formbox').innerHTML='<h2>Todos los días</h2>'+tiles([['cier
 function form(){const v=edit||{};
  $('#formbox').innerHTML=`<div class="box"><h2>${edit?'Corregir':'Anotar'}</h2><div class="row ${tab==='cierres'?'cierre':''}">`+M[tab].f.map(([k,l,t])=>{
  const val=v[k]??(k==='fecha'?today:'');
- return`<label>${l}`+(k==='prod'?`<input id="f_prod" list="sug" value="${esc(val)}"><datalist id="sug">${[...new Set([...SUG,...data.insumos.map(x=>x.prod)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:Array.isArray(t)?`<select id="f_${k}">${t.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="f_${k}" type="${t&&t!=='q'?t:'number'}" ${t&&t!=='q'?'':'step="any" inputmode="decimal"'} value="${esc(val)}">`)+'</label>'}).join('')+
+ return`<label>${l}`+(t==='month'?`<select id="f_${k}">`+[...Array(14)].map((_,i)=>{const m=hace(i-1);return`<option value="${m}"${m===(edit?mm(edit):hace(0))?' selected':''}>${m.slice(5)}/${m.slice(0,4)}</option>`}).join('')+'</select>':k==='prod'?`<input id="f_prod" list="sug" value="${esc(val)}"><datalist id="sug">${[...new Set([...SUG,...data.insumos.map(x=>x.prod)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:Array.isArray(t)?`<select id="f_${k}">${t.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="f_${k}" type="${t&&t!=='q'?t:'number'}" ${t&&t!=='q'?'':'step="any" inputmode="decimal"'} value="${esc(val)}">`)+'</label>'}).join('')+
  `<button class="main" data-a="save">${edit?'Guardar cambios':'Guardar'}</button>${edit?'<button data-a="cancel">Cancelar</button>':''}</div></div>`;if(tab==='insumos'&&!edit)$('#formbox').insertAdjacentHTML('afterbegin',facturaForm());if(tab==='gastos'&&!edit)$('#formbox').insertAdjacentHTML('afterbegin','<button type="button" class="main" data-a="repetir">🔁 Repetir sueldos, seguro y alquiler del mes pasado</button>')}
 function cal(c){const d=c.cobrar.replace(/-/g,''),n=new Date(c.cobrar+'T12:00');n.setDate(n.getDate()+1);
  return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Cobrar a '+c.rest+' '+money(c.monto))+'&dates='+d+'/'+n.toLocaleDateString('sv').replace(/-/g,'')}
@@ -259,7 +259,7 @@ function refresh(){
  let extra='';
  if(tab==='gastos'){const caja=sum(inP('cierres'),x=>N(x.egr));s=[['Gastos del período',money(sum(G,x=>N(x.monto))+caja)],['De eso, pagado con la caja',money(caja)]];
   if($('#mode').value!=='anio'){const m=range()[0].slice(0,7),h=new Date(+m.slice(0,4),+m.slice(5),0).getDate()*24;let est=0;
-   for(const c of['Luz','Sueldos']){let t=sum(data.gastos.filter(g=>g.cat===c&&(g.periodo||g.fecha.slice(0,7))===m),g=>N(g.monto)),o='';
+   for(const c of['Luz','Sueldos']){let t=sum(data.gastos.filter(g=>g.cat===c&&mm(g)===m),g=>N(g.monto)),o='';
     s.push([c+' del mes'+o,money(t)],[c+' por día'+o,money(t/h*24)],[c+' por hora'+o,money(t/h)])}
    const latas=N(data.config.find(x=>x.id===m)?.latas)||sum(movs().filter(v=>v.tipo==='Entrada'&&v.fecha.startsWith(m)),v=>sum(v.items,i=>i.n)),all=sum(G,x=>N(x.monto))+sum(inP('insumos'),x=>N(x.monto))+sum(inP('cierres'),x=>N(x.egr))+est;
    if($('#mode').value==='mes')s.push(['Costo por lata',latas?money(all/latas):'Faltan las latas']);
@@ -304,6 +304,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
    if(!o.fecha)throw{m:'Falta la fecha.'};
    if(tab==='cobros'&&(o.pago==='Pagó en el momento'||o.estado==='Cobrado'))o.cobrado=edit?.cobrado||(o.pago==='Pagó en el momento'?o.fecha:today);
    if(tab==='cierres')for(const k of['rep','rep_t','rep_x'])if(edit?.[k])o[k]=edit[k];
+   if(tab==='gastos'&&o.cat.startsWith('Elegí'))throw{m:'Elegí el rubro: luz, gas, sueldos…'};
    if(tab==='gastos'&&o.cat==='Sueldos'&&!o.det.trim())throw{m:'Poné el nombre de la persona.'};
    if(tab==='retiros'&&(!o.quien.trim()||!(o.monto>0)))throw{m:'Poné a quién y cuánto.'};
    if(o.pago==='Se cobra después'&&!o.cobrar)throw{m:'Poné cuándo hay que cobrar.'};
