@@ -116,7 +116,10 @@ function costForms(){const g=ed.ingredientes||{},f=ed.fijos||{},r=ed.recetas||{}
  step('3. Kilos que fabrican por mes (opcional)','Dejalo vacío y se calcula solo con las latas anotadas en "Entraron latas" en los últimos 30 días.',`<div class="row">${inp('k_kg','Kilos por mes')}<button class="main" data-a="kilos">Guardar kilos</button></div>`)+
  step('4. ¿Qué lleva cada gusto?','Poné lo que se usa en una tanda y cuántos kilos salen.',`<div class="row">${inp('r_g','Gusto',r.gusto,'text','list="gl"')}${inp('r_r','Kilos que salen',r.rinde)}</div><datalist id="gl">${gustos().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div id="lines">${(r.items||[{}]).map(line).join('')}</div><p><button data-a="add">Sumar otro ingrediente</button> <button class="main" data-a="receta">Guardar receta</button></p>`)}
 function costView(){const I=ings(),cf=data.config.find(x=>x.id==='costos')||{},fm=data.config.find(x=>x.id==='formatos')||{},kl=N(cf.kgL)||1;
- const F=data.fijos.filter(f=>f.temp===temp),mes=f=>(f.tipo==='Sueldo por hora'?N(f.valor)*N(f.horas):N(f.valor));
+ let F=data.fijos.filter(f=>f.temp===temp);const mes=f=>(f.tipo==='Sueldo por hora'?N(f.valor)*N(f.horas):N(f.valor));
+ const mm=g=>g.periodo||g.fecha.slice(0,7);
+ for(const c of['Luz','Gas']){const b=data.gastos.filter(g=>g.cat===c);if(!b.length)continue;const u=b.map(mm).sort().pop();
+  F=F.filter(f=>c==='Luz'?f.tipo!=='Luz':!/\bgas\b/i.test(f.nombre));F.push({nombre:c+' (boleta de '+u.slice(5)+'/'+u.slice(0,4)+')',tipo:c,va:VA[0],valor:sum(b.filter(g=>mm(g)===u),g=>N(g.monto))})}
  const desde=new Date(Date.now()-30*864e5).toLocaleDateString('sv'),ult=movs().filter(m=>m.fecha>=desde),kilos=a=>sum(a,m=>sum(m.items,i=>i.n*i.l))*kl;
  const kg=N(cf['kg'+temp])||kilos(ult.filter(m=>m.tipo==='Entrada')),kr=Math.min(kg,kilos(ult.filter(m=>m.tipo==='Salida'&&m.destino!=='Mostrador')));
  const [ft,fmo,fre]=VA.map(v=>sum(F.filter(f=>(f.va||VA[0])===v),mes)),fb=kg?ft/kg:NaN,xm=kg>kr?fmo/(kg-kr):NaN,xr=kr?fre/kr:0;
@@ -128,7 +131,7 @@ function costView(){const I=ings(),cf=data.config.find(x=>x.id==='costos')||{},f
   const falta=r.items.find(i=>!pc(i.ing)),ing=sum(r.items,i=>N(i.cant)*pc(i.ing))/N(r.rinde),base=ing+fb;
   return[esc(r.gusto),...FM.map(([k,n,g])=>cell((base+xm)*N(fm['g'+k]??g)/1000+pc(n)+extra,N(fm['p'+k]),falta?'comprar '+esc(falta.ing):!kg?'kilos':!pc(n)?'compra de '+n.toLowerCase():'')),...[4,7].map(l=>cell((base+xr)*l*kl+pc('Envase de lata'),l*precio(),falta?'comprar '+esc(falta.ing):!kg?'kilos':'')),btns('recetas',r.id)]}))+
  '<h2>Ingredientes y lo que queda</h2>'+table(['Ingrediente','Queda','Precio sin IVA',''],Object.values(I).map(i=>[esc(i.n),+i.stock.toFixed(2)+' '+esc(i.uni),money(i.c),i.id?btns('ingredientes',i.id):'']))+
- '<h2>Pagos de cada mes</h2>'+table(['Nombre','Qué es','Para qué','Por mes','La hora',''],F.map(f=>[esc(f.nombre),esc(f.tipo),esc(f.va||VA[0]),money(mes(f)),f.tipo.startsWith('Sueldo')&&N(f.horas)?money(mes(f)/f.horas):'-',btns('fijos',f.id)]))}
+ '<h2>Pagos de cada mes</h2>'+table(['Nombre','Qué es','Para qué','Por mes','La hora',''],F.map(f=>[esc(f.nombre),esc(f.tipo),esc(f.va||VA[0]),money(mes(f)),f.tipo.startsWith('Sueldo')&&N(f.horas)?money(mes(f)/f.horas):'-',f.id?btns('fijos',f.id):'se toma sola']))}
 async function costSave(a){const v=i=>$('#'+i).value.trim();let c,o,id;
  if(a==='ing'){c='ingredientes';o={nombre:v('i_n'),uni:v('i_u'),costo:N(v('i_c')),fecha:today};if(!o.nombre)throw{m:'Falta el nombre.'};id=ed[c]?.id||data[c].find(x=>key(x.nombre)===key(o.nombre))?.id}
  if(a==='fijo'){c='fijos';o={temp,va:v('x_va'),tipo:v('x_t'),nombre:v('x_n')||v('x_t'),valor:N(v('x_v')),horas:N(v('x_h'))};id=ed[c]?.id}
