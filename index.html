@@ -26,7 +26,7 @@ a{color:inherit}#msg{color:var(--bad);font-weight:600}
 .help{margin:10px 0;font-size:18px;background:var(--card);border-left:6px solid var(--yellow);padding:10px 14px;border-radius:6px}.help:empty,#msg:empty{display:none}
 body{font-size:18px}button,input,select{min-height:48px;border-radius:10px}label{font-size:16px;font-weight:600}.box{border-radius:14px;padding:16px}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;padding:14px;text-align:center;background:var(--card);color:var(--ink);border:3px solid var(--yellow);border-radius:12px;z-index:5}
-main{padding-bottom:90px}.cierre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cierre label{justify-content:flex-end}.cierre label:first-child,.cierre label:nth-child(n+14),.cierre button{grid-column:1/-1}.main[data-a]{flex:1 1 100%;font-size:21px;font-weight:600}.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:20px}.home button{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 14px;border-left:5px solid var(--blue)}.home span{font-size:26px}.home b{font-size:18px}button,input,select{min-height:42px!important;border-radius:6px!important}
+main{padding-bottom:90px}.cierre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cierre label{justify-content:flex-end}.cierre label:first-child,.cierre label:nth-child(n+11),.cierre button{grid-column:1/-1}.main[data-a]{flex:1 1 100%;font-size:21px;font-weight:600}.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:20px}.home button{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 14px;border-left:5px solid var(--blue)}.home span{font-size:26px}.home b{font-size:18px}button,input,select{min-height:42px!important;border-radius:6px!important}
 #login{display:none;max-width:360px;margin:30px auto;padding:16px;flex-direction:column;gap:12px}body.fuera #login{display:flex}body.fuera main,body.fuera #salir{display:none}
 body.stock label:has(#pago),body.stock label:has(#med),body.stock label:has(#cuando),body.stock [data-a=del],body.stock [data-a=gus],body.stock #list .box:has(#lista){display:none}
 .ojo{display:flex;gap:6px}.ojo input{flex:1}
@@ -88,9 +88,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='crear')crear(b);
  if(b.dataset.ojo){const i=$('#'+b.dataset.ojo);i.type=i.type==='password'?'text':'password'}});
 const M={
-cierres:{n:'Cierre de caja',f:[['fecha','Fecha','date'],['caja','Caja: efectivo'],['caja_t','Caja: tarjeta'],['caja_x','Caja: transferencia'],['rep','Repartidores: efectivo'],['rep_t','Repartidores: tarjeta'],['rep_x','Repartidores: transferencia'],['deli','Delivery: efectivo'],['deli_t','Delivery: tarjeta'],['deli_x','Delivery: transferencia'],['ing','Otros ingresos: efectivo'],['ing_t','Otros ingresos: tarjeta'],['ing_x','Otros ingresos: transferencia'],['egr','Egresos'],['nota','Nota','text']]},
+cierres:{n:'Cierre de caja',f:[['fecha','Fecha','date'],['caja','Caja: efectivo'],['caja_t','Caja: tarjeta'],['caja_x','Caja: transferencia'],['deli','Delivery: efectivo'],['deli_t','Delivery: tarjeta'],['deli_x','Delivery: transferencia'],['ing','Otros ingresos: efectivo'],['ing_t','Otros ingresos: tarjeta'],['ing_x','Otros ingresos: transferencia'],['egr','Gastos pagados con la caja'],['egrdet','¿En qué se gastó?','text'],['nota','Nota','text']]},
 facturas:{n:'Facturas',f:[['fecha','Fecha','date'],['tipo','Tipo',['Compra','Venta']],['quien','Proveedor o cliente','text'],['nro','Número','text'],['n21','Neto al 21%'],['n105','Neto al 10,5%'],['n27','Neto al 27%'],['piva','Percepción IVA'],['pib','Percepción IIBB']]},
-insumos:{n:'Insumos',f:[['fecha','Fecha','date'],['prod','Insumo','text'],['que','Qué pasó',['Recibí','Usé','Conteo']],['como','Cómo se cuenta',['Por kg, litro o unidad','Por bulto o caja']],['cant','Cantidad (kg o bultos)','q'],['cont','Contenido por bulto','q'],['uni','Unidad',['kg','litros','unidades']],['monto','Total pagado'],['tasa','IVA %',['21','10.5','0']],['precio','El precio es',['Sin IVA','Con IVA']],['prov','Proveedor o nota','text']]},
+insumos:{n:'Insumos',f:[['fecha','Fecha','date'],['prod','Insumo','text'],['que','Qué pasó',['Recibí','Usé','Conteo']],['como','Cómo se cuenta',['Por kg, litro o unidad','Por bulto o caja']],['cant','Cantidad (kg o bultos)','q'],['cont','Contenido por bulto','q'],['uni','Unidad',['kg','litros','unidades']],['monto','Total pagado'],['tasa','IVA %',['21','10.5','27','0']],['precio','El precio es',['Sin IVA','Con IVA']],['prov','Proveedor o nota','text']]},
 gastos:{n:'Gastos y boletas',f:[['fecha','Fecha','date'],['cat','Rubro',['Gas','Luz','Seguro camioneta','Sueldos','Alquiler','Combustible','Otro']],['det','Detalle','text'],['periodo','Mes que corresponde','month'],['monto','Importe total'],['iva','IVA incluido'],['vence','Vencimiento','date'],['estado','Estado',['Pagada','Pendiente']]]},
 retiros:{n:'Retiros',f:[['fecha','Fecha','date'],['tipo','Qué es',['Retiro de caja','Adelanto de sueldo']],['quien','¿A quién?','text'],['monto','Monto'],['medio','Cómo se dio',['Efectivo','Transferencia']],['nota','Nota','text']]},
 clientes:{n:'Clientes',f:[['fecha','Alta','date'],['nombre','Nombre o comercio','text'],['tel','WhatsApp o teléfono','text'],['dir','Dirección','text']]},
@@ -151,7 +151,7 @@ async function costSave(a){const v=i=>$('#'+i).value.trim();let c,o,id;
  await(id?db.collection(c).doc(id):db.collection(c).doc()).set(o);ed={};costForms();costView()}
 const medio=(c,s)=>sum(['caja','rep','deli','ing'],k=>N(c[k+s])),src=(c,k)=>N(c[k])+N(c[k+'_t'])+N(c[k+'_x']);
 const total=c=>medio(c,'')+medio(c,'_t')+medio(c,'_x')-N(c.egr);
-const CL=[['fecha','Fecha','date'],...[['caja','Caja'],['rep','Repartidores'],['deli','Delivery'],['ing','Otros']].map(([k,l])=>[k,l,'',c=>src(c,k)]),...[['','Efectivo'],['_t','Tarjeta'],['_x','Transferencia']].map(([s,l])=>[s,l,'',c=>medio(c,s)]),['egr','Egresos'],['nota','Nota','text']];
+const CL=[['fecha','Fecha','date'],...[['caja','Caja'],['deli','Delivery'],['ing','Otros']].map(([k,l])=>[k,l,'',c=>src(c,k)]),...[['','Efectivo'],['_t','Tarjeta'],['_x','Transferencia']].map(([s,l])=>[s,l,'',c=>medio(c,s)]),['egr','Gastos'],['egrdet','En qué','text'],['nota','Nota','text']];
 const iva=f=>N(f.n21)*.21+N(f.n105)*.105+N(f.n27)*.27;
 const fTot=f=>N(f.n21)+N(f.n105)+N(f.n27)+iva(f)+N(f.piva)+N(f.pib);
 const owed=()=>data.cobros.filter(c=>c.pago==='Se cobra después'&&c.estado!=='Cobrado');
@@ -185,7 +185,7 @@ function camView(){const t=stock(),G=gustos(),pk=$('#pick');if(pk&&pk.dataset.n!
 async function camAct(a,b){const v=i=>$('#'+i)?.value.trim()||'';
  if(a==='gus'){const lista=[...new Set(v('lista').split('\n').map(x=>x.trim()).filter(Boolean))];await db.collection('config').doc('gustos').set({lista})}
  if(a==='precio')await db.collection('config').doc('precio').set({litro:N(v('pl'))});
- if(a==='cobrar'){const m=$('#m_'+b.dataset.n).value;for(const c of owed().filter(c=>c.rest===b.dataset.id)){const{id,...o}=c;await db.collection('cobros').doc(id).set({...o,estado:'Cobrado',medio:m})}}
+ if(a==='cobrar'){const m=$('#m_'+b.dataset.n).value;for(const c of owed().filter(c=>c.rest===b.dataset.id)){const{id,...o}=c;await db.collection('cobros').doc(id).set({...o,estado:'Cobrado',medio:m,cobrado:today})}}
  if(a==='mov'){if(!ready.has('movs'))throw{m:'Todavía no se conectó con los datos.'};if(!cart.length)throw{m:'Agregá al menos una lata.'};
   const out=tab==='salida',venta=out&&v('dest')!=='Mostrador',t=stock();
   if(out&&cart.some(i=>(t[i.g+'|'+i.l]||0)<i.n))throw{m:'No hay tantas latas en cámara.'};
@@ -200,11 +200,25 @@ let aviso=null;
 const fdia=f=>f?f.slice(8,10)+'/'+f.slice(5,7):'';
 function botones(rest,texto){const c=data.clientes.find(c=>key(c.nombre)===key(rest));let t=String(c?.tel||'').replace(/\D/g,'').replace(/^0/,'');if(t&&!t.startsWith('54'))t='549'+t;
  return `<a class="btn" href="https://wa.me/${t}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">WhatsApp</a> <button data-a="copiar" data-t="${esc(texto)}">Copiar</button>`}
+const pagos=(a,b)=>data.cobros.filter(c=>{const d=c.cobrado||c.fecha;return(c.pago==='Pagó en el momento'||c.estado==='Cobrado')&&d>=a&&d<=b});
+const cobr=(l,m)=>sum(l.filter(c=>!m||(c.medio||'Efectivo')===m),c=>N(c.monto));
+const fl=()=>`<div class="row fl box"><label>Producto<input class="p" list="fsug"></label><label>Cantidad (bultos)<input class="b" type="number" step="any"></label><label>Cada bulto trae<input class="c" type="number" step="any" value="1"></label><label>Unidad<select class="u"><option>kg</option><option>litros</option><option>unidades</option></select></label><label>Precio unitario (sin IVA)<input class="pr" type="number" step="any"></label><label>IVA %<select class="i"><option>21</option><option>10.5</option><option>27</option></select></label><button type="button" data-a="flrm">Quitar</button></div>`;
+const facturaForm=()=>`<details class="lista"><summary>🧾 Cargar una factura (se guarda en compras y en IVA)</summary><div class="box" id="fac"><div class="row"><label>Fecha<input id="fc_f" type="date" value="${today}"></label><label>Proveedor<input id="fc_p"></label><label>Número<input id="fc_n" placeholder="00003-00005706"></label></div><datalist id="fsug">${[...new Set([...SUG,...data.insumos.map(x=>x.prod)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div id="fls">${fl()}</div><p><button type="button" data-a="fladd">Sumar otro renglón</button></p><div class="row"><label>Percepción IVA<input id="fc_iva" type="number" step="any"></label><label>Percepción Ingresos Brutos<input id="fc_ib" type="number" step="any"></label></div><p id="fc_t"></p><button type="button" class="main" data-a="factura">Guardar factura</button></div></details>`;
+const leer=()=>[...document.querySelectorAll('.fl')].map(e=>{const v=c=>e.querySelector('.'+c).value.trim();return{prod:v('p'),cant:N(v('b')),cont:N(v('c')),uni:v('u'),monto:N(v('b'))*N(v('pr')),tasa:v('i')}}).filter(l=>l.prod||l.monto);
+const sumas=L=>{const f={n21:0,n105:0,n27:0,piva:N($('#fc_iva').value),pib:N($('#fc_ib').value)};for(const l of L)f['n'+l.tasa.replace('.','')]+=l.monto;return f};
+async function guardarFactura(){const L=leer(),prov=$('#fc_p').value.trim(),nro=$('#fc_n').value.trim(),fecha=$('#fc_f').value;
+ if(!fecha||!prov||!nro||!L.length||L.some(l=>!l.prod||!(l.cant>0)||!(l.cont>0)||!(l.monto>0)))throw{m:'Completá fecha, proveedor, número y todos los renglones.'};
+ if(data.insumos.some(i=>i.nro===nro&&key(i.prov)===key(prov)))throw{m:'Esa factura ya está cargada.'};
+ const lote=db.batch(),f=db.collection('facturas').doc();
+ lote.set(f,{fecha,tipo:'Compra',quien:prov,nro,...sumas(L)});
+ L.forEach((l,n)=>lote.set(db.collection('insumos').doc(),{...l,fecha,que:'Recibí',como:'Por bulto o caja',precio:'Sin IVA',prov,nro,fid:f.id,ts:Date.now()+n}));
+ await lote.commit();form()}
+document.addEventListener('input',e=>{if(!e.target.closest('#fac'))return;const f=sumas(leer());$('#fc_t').innerHTML='Total de la factura: <b>'+money(fTot(f))+'</b>. Compará con el papel.'});
 function cuentas(){const R=[...new Set(data.cobros.map(c=>c.rest))];
  return `<div class="box row">${inp('pl','Precio por litro de lata',precio()||'')}<button class="main" data-a="precio">Guardar precio</button></div>`+table(['Restaurante','Vendido','Cobrado','Saldo','Vence',''],R.map((r,n)=>{const a=data.cobros.filter(c=>c.rest===r),p=owed().filter(c=>c.rest===r),deb=sum(p,c=>N(c.monto)),tot=sum(a,c=>N(c.monto));
  return[esc(r),money(tot),money(tot-deb),'<b>'+money(deb)+'</b>',esc(p.map(c=>c.cobrar).sort()[0]||'-'),deb?`<select id="m_${n}"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select> <button data-a="cobrar" data-n="${n}" data-id="${esc(r)}">Cobrar</button> ${botones(r,`Hola ${r}, te recordamos que tenés un saldo de ${money(deb)} con La Cava Del Gelato, con vencimiento el ${fdia(p.map(c=>c.cobrar).sort()[0])}. ¡Gracias!`)}`:'Al día']}))}
 const NOM={retiros:'Retiros y adelantos',inicio:'Inicio',cierres:'Cerrar la caja',facturas:'Facturas e IVA',insumos:'Compras e insumos',gastos:'Gastos y boletas',clientes:'Clientes',cobros:'Cobrar a restaurantes',costos:'Costo del helado',camara:'Stock en cámara',entrada:'Entran latas',salida:'Salen latas',usuarios:'Usuarios'};
-const HELP={retiros:'Cada vez que alguien saca plata o pide un adelanto, anotá cuánto y a quién. No lo anotes también en Egresos del cierre.',cierres:'Al final del día, contá la plata y anotá cuánto hay de cada forma de pago. Lo que no hubo, dejalo vacío.',facturas:'Copiá los importes de cada factura. "Compra" es la que te dieron y "Venta" la que hicieron ustedes.',insumos:'Cada vez que llega mercadería elegí "Recibí". Cuando la usan, "Usé". Si contaron lo que hay, "Conteo".',gastos:'Todo lo que se paga: luz, gas, sueldos, seguro. Si todavía no lo pagaron, poné "Pendiente" y la fecha de vencimiento.',clientes:'Los restaurantes y comercios que les compran.',cobros:'Acá se ve quién debe plata. Cuando paga, tocá "Cobrar".',costos:'Los precios salen solos de las compras. Los cucuruchos, vasitos y potes también se cargan en "Compras e insumos". El resultado aparece abajo.',camara:'Cuántas latas hay de cada gusto.',entrada:'Cuando guardan latas en la cámara, tocá el tamaño de cada gusto y después "Confirmar".',salida:'Cuando sacan latas de la cámara, elegí a dónde van, tocá los gustos y "Confirmar".'};
+const HELP={retiros:'Cada vez que alguien saca plata o pide un adelanto, anotá cuánto y a quién. No lo anotes también en Egresos del cierre.',cierres:'Al final del día, contá la plata y anotá cuánto hay de cada forma de pago. Lo que no hubo, dejalo vacío. Lo cobrado a restaurantes se suma solo.',facturas:'Copiá los importes de cada factura. "Compra" es la que te dieron y "Venta" la que hicieron ustedes.',insumos:'Cada vez que llega mercadería elegí "Recibí". Cuando la usan, "Usé". Si contaron lo que hay, "Conteo".',gastos:'Todo lo que se paga: luz, gas, sueldos, seguro. Si todavía no lo pagaron, poné "Pendiente" y la fecha de vencimiento.',clientes:'Los restaurantes y comercios que les compran.',cobros:'Acá se ve quién debe plata. Cuando paga, tocá "Cobrar".',costos:'Los precios salen solos de las compras. Los cucuruchos, vasitos y potes también se cargan en "Compras e insumos". El resultado aparece abajo.',camara:'Cuántas latas hay de cada gusto.',entrada:'Cuando guardan latas en la cámara, tocá el tamaño de cada gusto y después "Confirmar".',salida:'Cuando sacan latas de la cámara, elegí a dónde van, tocá los gustos y "Confirmar".'};
 const tiles=a=>'<div class="home">'+a.filter(([k])=>can(k)).map(([k,i,t])=>`<button data-tab="${k}"><span>${i}</span><b>${t}</b></button>`).join('')+'</div>';
 function ir(k){if(k!=='inicio'){history.pushState({t:k},'');go(k)}else if(history.state?.t){return history.back()}else go(k);scrollTo(0,0)}
 addEventListener('popstate',e=>{if(document.body.classList.contains('fuera'))return;go(e.state?.t||'inicio');scrollTo(0,0)});
@@ -215,7 +229,7 @@ function form(){const v=edit||{};
  $('#formbox').innerHTML=`<div class="box"><h2>${edit?'Corregir':'Anotar'}</h2><div class="row ${tab==='cierres'?'cierre':''}">`+M[tab].f.map(([k,l,t])=>{
  const val=v[k]??(k==='fecha'?today:'');
  return`<label>${l}`+(k==='prod'?`<input id="f_prod" list="sug" value="${esc(val)}"><datalist id="sug">${[...new Set([...SUG,...data.insumos.map(x=>x.prod)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:Array.isArray(t)?`<select id="f_${k}">${t.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="f_${k}" type="${t&&t!=='q'?t:'number'}" ${t&&t!=='q'?'':'step="any" inputmode="decimal"'} value="${esc(val)}">`)+'</label>'}).join('')+
- `<button class="main" data-a="save">${edit?'Guardar cambios':'Guardar'}</button>${edit?'<button data-a="cancel">Cancelar</button>':''}</div></div>`}
+ `<button class="main" data-a="save">${edit?'Guardar cambios':'Guardar'}</button>${edit?'<button data-a="cancel">Cancelar</button>':''}</div></div>`;if(tab==='insumos'&&!edit)$('#formbox').insertAdjacentHTML('afterbegin',facturaForm())}
 function cal(c){const d=c.cobrar.replace(/-/g,''),n=new Date(c.cobrar+'T12:00');n.setDate(n.getDate()+1);
  return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Cobrar a '+c.rest+' '+money(c.monto))+'&dates='+d+'/'+n.toLocaleDateString('sv').replace(/-/g,'')}
 function refresh(){
@@ -228,7 +242,8 @@ function refresh(){
  if(CAM[tab])return camView();
  const rows=tab==='clientes'?data.clientes:tab==='cobros'?[...new Set([...owed(),...inP('cobros')])]:inP(tab);
  const G=inP('gastos'),ci=sum(inP('cierres'),total);let s=[];
- if(tab==='cierres')s=[['Caja neta del período',money(ci)],['Efectivo',money(sum(rows,x=>medio(x,'')))],['Tarjeta',money(sum(rows,x=>medio(x,'_t')))],['Transferencia',money(sum(rows,x=>medio(x,'_x')))],['Repartidores',money(sum(rows,x=>src(x,'rep')))],['Delivery',money(sum(rows,x=>src(x,'deli')))],['Egresos',money(sum(rows,x=>N(x.egr)))],['Retiros y adelantos',money(sum(inP('retiros'),x=>N(x.monto)))],['Efectivo menos egresos y retiros',money(sum(rows,x=>medio(x,'')-N(x.egr))-sum(inP('retiros').filter(x=>x.medio==='Efectivo'),x=>N(x.monto)))],['Caja menos gastos e insumos',money(ci-sum(G,x=>N(x.monto))-sum(inP('insumos'),x=>N(x.monto)))]];
+ const P=pagos(...range());
+ if(tab==='cierres')s=[['Caja neta del período',money(ci+cobr(P))],['Efectivo',money(sum(rows,x=>medio(x,''))+cobr(P,'Efectivo'))],['Tarjeta',money(sum(rows,x=>medio(x,'_t'))+cobr(P,'Tarjeta'))],['Transferencia',money(sum(rows,x=>medio(x,'_x'))+cobr(P,'Transferencia'))],['Repartidores',money(sum(rows,x=>src(x,'rep'))+cobr(P))],['Delivery',money(sum(rows,x=>src(x,'deli')))],['Gastos con la caja',money(sum(rows,x=>N(x.egr)))],['Retiros y adelantos',money(sum(inP('retiros'),x=>N(x.monto)))],['Efectivo menos egresos y retiros',money(cobr(P,'Efectivo')+sum(rows,x=>medio(x,'')-N(x.egr))-sum(inP('retiros').filter(x=>x.medio==='Efectivo'),x=>N(x.monto)))],['Caja menos gastos e insumos',money(ci+cobr(P)-sum(G,x=>N(x.monto))-sum(inP('insumos'),x=>N(x.monto)))]];
  if(tab==='cierres'&&rol!=='dueno')s=s.filter(x=>x[0]!=='Caja menos gastos e insumos');
  if(tab==='facturas'){const V=rows.filter(f=>f.tipo==='Venta'),C=rows.filter(f=>f.tipo!=='Venta'),deb=sum(V,iva),cre=sum(C,iva)+sum(G,g=>N(g.iva)),per=sum(C,f=>N(f.piva)),r=deb-cre-per;
   s=[['IVA ventas',money(deb)],['IVA compras y gastos',money(cre)],['Percepciones IVA',money(per)],[r>=0?'IVA a pagar (estimado)':'Saldo a favor (estimado)',money(Math.abs(r))]]}
@@ -237,25 +252,28 @@ function refresh(){
  if(tab==='cobros')s=[['Pendiente de cobro',money(sum(owed(),x=>N(x.monto)))]];
  let cta='';if(tab==='cobros')cta=cuentas();
  let extra='';
- if(tab==='gastos'){s=[['Gastos del período',money(sum(G,x=>N(x.monto)))]];
+ if(tab==='gastos'){const caja=sum(inP('cierres'),x=>N(x.egr));s=[['Gastos del período',money(sum(G,x=>N(x.monto))+caja)],['De eso, pagado con la caja',money(caja)]];
   if($('#mode').value!=='anio'){const m=range()[0].slice(0,7),h=new Date(+m.slice(0,4),+m.slice(5),0).getDate()*24;let est=0;
    for(const c of['Luz','Sueldos']){let t=sum(data.gastos.filter(g=>g.cat===c&&(g.periodo||g.fecha.slice(0,7))===m),g=>N(g.monto)),o='';
     if(!t){t=sum(data.fijos.filter(f=>f.temp===temp&&f.tipo.startsWith(c==='Luz'?'Luz':'Sueldo')),f=>f.tipo==='Sueldo por hora'?N(f.valor)*N(f.horas):N(f.valor));est+=t;o=t?' (estimado)':''}
     s.push([c+' del mes'+o,money(t)],[c+' por día'+o,money(t/h*24)],[c+' por hora'+o,money(t/h)])}
-   const latas=N(data.config.find(x=>x.id===m)?.latas)||sum(movs().filter(v=>v.tipo==='Entrada'&&v.fecha.startsWith(m)),v=>sum(v.items,i=>i.n)),all=sum(G,x=>N(x.monto))+sum(inP('insumos'),x=>N(x.monto))+est;
+   const latas=N(data.config.find(x=>x.id===m)?.latas)||sum(movs().filter(v=>v.tipo==='Entrada'&&v.fecha.startsWith(m)),v=>sum(v.items,i=>i.n)),all=sum(G,x=>N(x.monto))+sum(inP('insumos'),x=>N(x.monto))+sum(inP('cierres'),x=>N(x.egr))+est;
    if($('#mode').value==='mes')s.push(['Costo por lata',latas?money(all/latas):'Faltan las latas']);
    extra=`<div class="box row"><label>Latas producidas en ${m}<input id="latas" type="number" value="${latas||''}"></label><button data-a="latas" data-id="${m}">Guardar latas</button></div>`}}
  if(!['latas','pl'].includes(document.activeElement?.id))$('#summary').innerHTML=(s.length?stats(s):'')+cta+extra;
  const cols=tab==='cierres'?CL:M[tab].f;
  const calc={cierres:['Total',x=>money(total(x))],facturas:['Total',x=>money(fTot(x))],insumos:['Costo unitario sin IVA',x=>unit(x)?money(unit(x))+' por '+esc(x.uni):'-']}[tab];
  const cell=(x,[k,,t,fn])=>!t?money(fn?fn(x):x[k]):esc(x[k]);
- $('#list').innerHTML=rows.length?`<div class="box scroll"><table><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${calc?`<th>${calc[0]}</th>`:''}<th></th></tr>`+rows.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(x=>`<tr>${cols.map(c=>`<td>${cell(x,c)}</td>`).join('')}${calc?`<td><b>${calc[1](x)}</b></td>`:''}<td>${tab==='cobros'&&x.cobrar&&x.estado!=='Cobrado'?`<a href="${cal(x)}" target="_blank" rel="noopener">Agendar alarma</a> `:''}<button data-a="edit" data-id="${esc(x.id)}">Editar</button> <button data-a="del" data-id="${esc(x.id)}">Borrar</button></td></tr>`).join('')+'</table></div>':'<div class="box">No hay cargas en este período. Usá el formulario de arriba.</div>'}
+ $('#list').innerHTML=rows.length?`<div class="box scroll"><table><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${calc?`<th>${calc[0]}</th>`:''}<th></th></tr>`+rows.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(x=>`<tr>${cols.map(c=>`<td>${cell(x,c)}</td>`).join('')}${calc?`<td><b>${calc[1](x)}</b></td>`:''}<td>${tab==='cobros'&&x.cobrar&&x.estado!=='Cobrado'?`<a href="${cal(x)}" target="_blank" rel="noopener">Agendar alarma</a> `:''}<button data-a="edit" data-id="${esc(x.id)}">Editar</button> <button data-a="del" data-id="${esc(x.id)}">Borrar</button></td></tr>`).join('')+'</table></div>':'<div class="box">No hay cargas en este período. Usá el formulario de arriba.</div>';
+ if(tab==='cierres')$('#list').innerHTML+='<h2>Cobrado a restaurantes (se suma solo)</h2>'+table(['Fecha','Restaurante','Cómo pagó','Importe'],P.map(c=>[esc(c.cobrado||c.fecha),esc(c.rest),esc(c.medio||'Efectivo'),money(c.monto)]))}
 function go(k){aviso=null;if(!can(k))k='inicio';tab=k;edit=null;ed={};$('#period').hidden=k==='inicio'||k==='usuarios'||k==='costos'||k==='clientes'||!!CAM[k];$('#list').innerHTML=$('#summary').innerHTML='';$('#nav').innerHTML=k==='inicio'?'':`<button class="main" data-tab="inicio">⬅ Volver al inicio</button><h2>${NOM[k]}</h2>`;$('#help').textContent=HELP[k]||'';k==='inicio'?home():k==='usuarios'?usuarios():k==='costos'?costForms():CAM[k]?camForms():form();refresh()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)return ir(b.dataset.tab);
  if(!b.dataset.a)return;
  const a=b.dataset.a,id=b.dataset.id,col=b.dataset.c||tab;
  if(a==='copiar'){navigator.clipboard.writeText(b.dataset.t).then(()=>$('#msg').textContent='✅ Mensaje copiado',()=>$('#msg').textContent='No se pudo copiar.');return}
+ if(a==='fladd')return $('#fls').insertAdjacentHTML('beforeend',fl());
+ if(a==='flrm')return b.closest('.fl').remove();
  if(a==='low'){low=!low;return camView()}
  if(a==='quit'){cart.splice(+id,1);return drawCart()}
  if(a==='addl'){try{add(gustos()[id],+b.dataset.l,N($('#num').value));$('#msg').textContent=''}catch(x){$('#msg').textContent=x.m}return}
@@ -270,6 +288,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  b.disabled=true;
  try{
   if(a==='del')await db.collection(col).doc(id).delete();
+  if(a==='factura')await guardarFactura();
+  if(a==='del'&&col==='facturas')for(const i of data.insumos.filter(i=>i.fid===id))await db.collection('insumos').doc(i.id).delete();
   if(a==='del'&&col==='movs')await db.collection('cobros').doc(id).delete();
   if(['gus','precio','cobrar','mov'].includes(a))await camAct(a,b);
   if(['fijo','receta','kilos','formatos'].includes(a))await costSave(a);
@@ -277,6 +297,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(a==='save'){const o={};for(const[k,,t]of M[tab].f){const v=$('#f_'+k).value;o[k]=t&&t!=='q'?v:N(v)}
    if(tab==='insumos'){o.ts=edit?.ts||Date.now();o.prod=o.prod.trim();if(!o.prod)throw{m:'Falta el insumo.'};if(o.que!=='Recibí')o.monto=0;if(o.como==='Por bulto o caja'&&!o.cont)throw{m:'Poné cuánto trae cada bulto.'}}
    if(!o.fecha)throw{m:'Falta la fecha.'};
+   if(tab==='cobros'&&(o.pago==='Pagó en el momento'||o.estado==='Cobrado'))o.cobrado=edit?.cobrado||(o.pago==='Pagó en el momento'?o.fecha:today);
+   if(tab==='cierres')for(const k of['rep','rep_t','rep_x'])if(edit?.[k])o[k]=edit[k];
    if(tab==='retiros'&&(!o.quien.trim()||!(o.monto>0)))throw{m:'Poné a quién y cuánto.'};
    if(o.pago==='Se cobra después'&&!o.cobrar)throw{m:'Poné cuándo hay que cobrar.'};
    const ref=edit?db.collection(tab).doc(edit.id):db.collection(tab).doc();await ref.set(o);edit=null;form()}
@@ -284,7 +306,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  }catch(x){$('#msg').textContent=x.m||'No se pudo guardar. Revisá la conexión y que tengas permiso para cargar.'}
  b.disabled=false});
 document.addEventListener('input',e=>{const r=e.target.closest('.cierre');if(!r)return;const n=id=>+$('#f_'+id)?.value||0;
- let t=-n('egr');for(const k of['caja','rep','deli','ing'])t+=n(k)+n(k+'_t')+n(k+'_x');$('#msg').textContent='Total: '+money(t)});
+ let t=-n('egr');for(const k of['caja','rep','deli','ing'])t+=n(k)+n(k+'_t')+n(k+'_x');const d=$('#f_fecha').value,rp=cobr(pagos(d,d));$('#msg').textContent='Total: '+money(t+rp)+(rp?' (con '+money(rp)+' de restaurantes)':'')});
 document.addEventListener('input',e=>{if(e.target.id!=='x_v'&&e.target.id!=='x_h')return;const v=N($('#x_v').value),h=N($('#x_h').value);$('#x_hora').textContent=v&&h&&$('#x_t').value.startsWith('Sueldo')?'La hora sale '+money(v/h):''});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='code')return;const m=e.target.value.trim().match(/^f(\d+)-?([47])$/i),g=m&&gustos()[m[1]-1];
  if(g){add(g,+m[2],1);$('#msg').textContent=''}else $('#msg').textContent='Código no reconocido.';e.target.value=''});
