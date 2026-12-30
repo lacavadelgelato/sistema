@@ -59,7 +59,7 @@ const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).
 const N=v=>+v||0,sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
 // campo: [clave, etiqueta, tipo u opciones]
 let rol='stock',yo={nombre:'',uid:''};
-const PERM={dueno:null,encargado:['inicio','cierres','insumos','cobros','clientes','camara','entrada','salida'],stock:['inicio','camara','entrada','salida']};
+const PERM={dueno:null,encargado:['inicio','retiros','cierres','insumos','cobros','clientes','camara','entrada','salida'],stock:['inicio','camara','entrada','salida']};
 const can=k=>!PERM[rol]||PERM[rol].includes(k);
 const ROLES=[['stock','Solo stock'],['encargado','Encargado'],['dueno','Dueño (todo)'],['pendiente','Sin acceso']];
 const correo=t=>{t=t.trim().toLowerCase();return t.includes('@')?t:t.normalize('NFD').replace(/[^a-z0-9._-]/g,'')+'@lacavadelgelato.app'};
@@ -85,10 +85,11 @@ cierres:{n:'Cierre de caja',f:[['fecha','Fecha','date'],['caja','Caja: efectivo'
 facturas:{n:'Facturas',f:[['fecha','Fecha','date'],['tipo','Tipo',['Compra','Venta']],['quien','Proveedor o cliente','text'],['nro','Número','text'],['n21','Neto al 21%'],['n105','Neto al 10,5%'],['n27','Neto al 27%'],['piva','Percepción IVA'],['pib','Percepción IIBB']]},
 insumos:{n:'Insumos',f:[['fecha','Fecha','date'],['prod','Insumo','text'],['que','Qué pasó',['Recibí','Usé','Conteo']],['como','Cómo se cuenta',['Por kg, litro o unidad','Por bulto o caja']],['cant','Cantidad (kg o bultos)','q'],['cont','Contenido por bulto','q'],['uni','Unidad',['kg','litros','unidades']],['monto','Total pagado'],['tasa','IVA %',['21','10.5','0']],['precio','El precio es',['Sin IVA','Con IVA']],['prov','Proveedor o nota','text']]},
 gastos:{n:'Gastos y boletas',f:[['fecha','Fecha','date'],['cat','Rubro',['Gas','Luz','Seguro camioneta','Sueldos','Alquiler','Combustible','Otro']],['det','Detalle','text'],['periodo','Mes que corresponde','month'],['monto','Importe total'],['iva','IVA incluido'],['vence','Vencimiento','date'],['estado','Estado',['Pagada','Pendiente']]]},
+retiros:{n:'Retiros',f:[['fecha','Fecha','date'],['tipo','Qué es',['Retiro de caja','Adelanto de sueldo']],['quien','¿A quién?','text'],['monto','Monto'],['medio','Cómo se dio',['Efectivo','Transferencia']],['nota','Nota','text']]},
 clientes:{n:'Clientes',f:[['fecha','Alta','date'],['nombre','Nombre o comercio','text'],['tel','WhatsApp o teléfono','text'],['dir','Dirección','text']]},
 cobros:{n:'Restaurantes',f:[['fecha','Fecha de entrega','date'],['rest','Restaurante','text'],['monto','Importe'],['pago','Forma',['Pagó en el momento','Se cobra después']],['cobrar','Cuándo cobrar','date'],['medio','Medio de pago',['Efectivo','Tarjeta','Transferencia']],['estado','Estado',['Pendiente','Cobrado']]]}
 };
-const data={cierres:[],facturas:[],insumos:[],gastos:[],cobros:[],config:[],fijos:[],ingredientes:[],recetas:[],clientes:[],movs:[],users:[]};
+const data={cierres:[],facturas:[],insumos:[],gastos:[],cobros:[],config:[],fijos:[],ingredientes:[],recetas:[],retiros:[],clientes:[],movs:[],users:[]};
 let tab='inicio',db=null,edit=null,ready=new Set();
 const key=t=>String(t||'').trim().toLowerCase();
 const qty=x=>N(x.cant??x.bultos)*((x.como==='Por bulto o caja'||x.bultos!=null)?N(x.cont):1);
@@ -195,10 +196,10 @@ function botones(rest,texto){const c=data.clientes.find(c=>key(c.nombre)===key(r
 function cuentas(){const R=[...new Set(data.cobros.map(c=>c.rest))];
  return `<div class="box row">${inp('pl','Precio por litro de lata',precio()||'')}<button class="main" data-a="precio">Guardar precio</button></div>`+table(['Restaurante','Vendido','Cobrado','Saldo','Vence',''],R.map((r,n)=>{const a=data.cobros.filter(c=>c.rest===r),p=owed().filter(c=>c.rest===r),deb=sum(p,c=>N(c.monto)),tot=sum(a,c=>N(c.monto));
  return[esc(r),money(tot),money(tot-deb),'<b>'+money(deb)+'</b>',esc(p.map(c=>c.cobrar).sort()[0]||'-'),deb?`<select id="m_${n}"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select> <button data-a="cobrar" data-n="${n}" data-id="${esc(r)}">Cobrar</button> ${botones(r,`Hola ${r}, te recordamos que tenés un saldo de ${money(deb)} con La Cava Del Gelato, con vencimiento el ${fdia(p.map(c=>c.cobrar).sort()[0])}. ¡Gracias!`)}`:'Al día']}))}
-const NOM={inicio:'Inicio',cierres:'Cerrar la caja',facturas:'Facturas e IVA',insumos:'Compras e insumos',gastos:'Gastos y boletas',clientes:'Clientes',cobros:'Cobrar a restaurantes',costos:'Costo del helado',camara:'Stock en cámara',entrada:'Entraron latas',salida:'Salieron latas',usuarios:'Usuarios'};
-const HELP={cierres:'Al final del día, contá la plata y anotá cuánto hay de cada forma de pago. Lo que no hubo, dejalo vacío.',facturas:'Copiá los importes de cada factura. "Compra" es la que te dieron y "Venta" la que hicieron ustedes.',insumos:'Cada vez que llega mercadería elegí "Recibí". Cuando la usan, "Usé". Si contaron lo que hay, "Conteo".',gastos:'Todo lo que se paga: luz, gas, sueldos, seguro. Si todavía no lo pagaron, poné "Pendiente" y la fecha de vencimiento.',clientes:'Los restaurantes y comercios que les compran.',cobros:'Acá se ve quién debe plata. Cuando paga, tocá "Cobrar".',costos:'Los precios salen solos de las compras. Los cucuruchos, vasitos y potes también se cargan en "Compras e insumos". El resultado aparece abajo.',camara:'Cuántas latas hay de cada gusto.',entrada:'Cuando guardan latas en la cámara, tocá el tamaño de cada gusto y después "Confirmar".',salida:'Cuando sacan latas de la cámara, elegí a dónde van, tocá los gustos y "Confirmar".'};
+const NOM={retiros:'Retiros y adelantos',inicio:'Inicio',cierres:'Cerrar la caja',facturas:'Facturas e IVA',insumos:'Compras e insumos',gastos:'Gastos y boletas',clientes:'Clientes',cobros:'Cobrar a restaurantes',costos:'Costo del helado',camara:'Stock en cámara',entrada:'Entraron latas',salida:'Salieron latas',usuarios:'Usuarios'};
+const HELP={retiros:'Cada vez que alguien saca plata o pide un adelanto, anotá cuánto y a quién. No lo anotes también en Egresos del cierre.',cierres:'Al final del día, contá la plata y anotá cuánto hay de cada forma de pago. Lo que no hubo, dejalo vacío.',facturas:'Copiá los importes de cada factura. "Compra" es la que te dieron y "Venta" la que hicieron ustedes.',insumos:'Cada vez que llega mercadería elegí "Recibí". Cuando la usan, "Usé". Si contaron lo que hay, "Conteo".',gastos:'Todo lo que se paga: luz, gas, sueldos, seguro. Si todavía no lo pagaron, poné "Pendiente" y la fecha de vencimiento.',clientes:'Los restaurantes y comercios que les compran.',cobros:'Acá se ve quién debe plata. Cuando paga, tocá "Cobrar".',costos:'Los precios salen solos de las compras. Los cucuruchos, vasitos y potes también se cargan en "Compras e insumos". El resultado aparece abajo.',camara:'Cuántas latas hay de cada gusto.',entrada:'Cuando guardan latas en la cámara, tocá el tamaño de cada gusto y después "Confirmar".',salida:'Cuando sacan latas de la cámara, elegí a dónde van, tocá los gustos y "Confirmar".'};
 const tiles=a=>'<div class="home">'+a.filter(([k])=>can(k)).map(([k,i,t])=>`<button data-tab="${k}"><span>${i}</span><b>${t}</b></button>`).join('')+'</div>';
-function home(){$('#formbox').innerHTML='<h2>Todos los días</h2>'+tiles([['cierres','💵','Cerrar la caja'],['entrada','📥','Guardé latas'],['salida','📤','Saqué latas'],['cobros','🍽️','Me tienen que pagar'],['insumos','📦','Llegó mercadería'],['gastos','🧾','Cuentas y sueldos']])+'<h2>Para consultar</h2>'+tiles([['camara','🍦','¿Qué helado hay?'],['costos','🧮','¿Cuánto me cuesta?'],['facturas','📄','Facturas e IVA'],['clientes','👥','Clientes'],['usuarios','🔑','Usuarios']])}
+function home(){$('#formbox').innerHTML='<h2>Todos los días</h2>'+tiles([['cierres','💵','Cerrar la caja'],['entrada','📥','Guardé latas'],['salida','📤','Saqué latas'],['cobros','🍽️','Me tienen que pagar'],['insumos','📦','Llegó mercadería'],['retiros','💸','Retiros y adelantos'],['gastos','🧾','Cuentas y sueldos']])+'<h2>Para consultar</h2>'+tiles([['camara','🍦','¿Qué helado hay?'],['costos','🧮','¿Cuánto me cuesta?'],['facturas','📄','Facturas e IVA'],['clientes','👥','Clientes'],['usuarios','🔑','Usuarios']])}
 function form(){const v=edit||{};
  $('#formbox').innerHTML=`<div class="box"><h2>${edit?'Corregir':'Anotar'}</h2><div class="row ${tab==='cierres'?'cierre':''}">`+M[tab].f.map(([k,l,t])=>{
  const val=v[k]??(k==='fecha'?today:'');
@@ -216,10 +217,11 @@ function refresh(){
  if(CAM[tab])return camView();
  const rows=tab==='clientes'?data.clientes:tab==='cobros'?[...new Set([...owed(),...inP('cobros')])]:inP(tab);
  const G=inP('gastos'),ci=sum(inP('cierres'),total);let s=[];
- if(tab==='cierres')s=[['Caja neta del período',money(ci)],['Efectivo',money(sum(rows,x=>medio(x,'')))],['Tarjeta',money(sum(rows,x=>medio(x,'_t')))],['Transferencia',money(sum(rows,x=>medio(x,'_x')))],['Repartidores',money(sum(rows,x=>src(x,'rep')))],['Delivery',money(sum(rows,x=>src(x,'deli')))],['Egresos',money(sum(rows,x=>N(x.egr)))],['Efectivo menos egresos',money(sum(rows,x=>medio(x,'')-N(x.egr)))],['Caja menos gastos e insumos',money(ci-sum(G,x=>N(x.monto))-sum(inP('insumos'),x=>N(x.monto)))]];
+ if(tab==='cierres')s=[['Caja neta del período',money(ci)],['Efectivo',money(sum(rows,x=>medio(x,'')))],['Tarjeta',money(sum(rows,x=>medio(x,'_t')))],['Transferencia',money(sum(rows,x=>medio(x,'_x')))],['Repartidores',money(sum(rows,x=>src(x,'rep')))],['Delivery',money(sum(rows,x=>src(x,'deli')))],['Egresos',money(sum(rows,x=>N(x.egr)))],['Retiros y adelantos',money(sum(inP('retiros'),x=>N(x.monto)))],['Efectivo menos egresos y retiros',money(sum(rows,x=>medio(x,'')-N(x.egr))-sum(inP('retiros').filter(x=>x.medio==='Efectivo'),x=>N(x.monto)))],['Caja menos gastos e insumos',money(ci-sum(G,x=>N(x.monto))-sum(inP('insumos'),x=>N(x.monto)))]];
  if(tab==='cierres'&&rol!=='dueno')s=s.filter(x=>x[0]!=='Caja menos gastos e insumos');
  if(tab==='facturas'){const V=rows.filter(f=>f.tipo==='Venta'),C=rows.filter(f=>f.tipo!=='Venta'),deb=sum(V,iva),cre=sum(C,iva)+sum(G,g=>N(g.iva)),per=sum(C,f=>N(f.piva)),r=deb-cre-per;
   s=[['IVA ventas',money(deb)],['IVA compras y gastos',money(cre)],['Percepciones IVA',money(per)],[r>=0?'IVA a pagar (estimado)':'Saldo a favor (estimado)',money(Math.abs(r))]]}
+ if(tab==='retiros'){const por={};for(const x of rows){const k=key(x.quien);(por[k]=por[k]||[x.quien,0])[1]+=N(x.monto)}s=[['Total del período',money(sum(rows,x=>N(x.monto)))],...Object.values(por).map(([q,t])=>[esc(q),money(t)])]}
  if(tab==='insumos'){s=[['Comprado en el período',money(sum(rows,x=>N(x.monto)))]];for(const i of Object.values(ings()))s.push(['Stock de '+esc(i.n),+i.stock.toFixed(2)+' '+esc(i.uni)])}
  if(tab==='cobros')s=[['Pendiente de cobro',money(sum(owed(),x=>N(x.monto)))]];
  let cta='';if(tab==='cobros')cta=cuentas();
@@ -264,6 +266,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(a==='save'){const o={};for(const[k,,t]of M[tab].f){const v=$('#f_'+k).value;o[k]=t&&t!=='q'?v:N(v)}
    if(tab==='insumos'){o.ts=edit?.ts||Date.now();o.prod=o.prod.trim();if(!o.prod)throw{m:'Falta el insumo.'};if(o.que!=='Recibí')o.monto=0;if(o.como==='Por bulto o caja'&&!o.cont)throw{m:'Poné cuánto trae cada bulto.'}}
    if(!o.fecha)throw{m:'Falta la fecha.'};
+   if(tab==='retiros'&&(!o.quien.trim()||!(o.monto>0)))throw{m:'Poné a quién y cuánto.'};
    if(o.pago==='Se cobra después'&&!o.cobrar)throw{m:'Poné cuándo hay que cobrar.'};
    const ref=edit?db.collection(tab).doc(edit.id):db.collection(tab).doc();await ref.set(o);edit=null;form()}
   $('#msg').textContent=a==='del'?'🗑️ Borrado':'✅ Guardado';setTimeout(()=>$('#msg').textContent='',3000)
@@ -300,6 +303,6 @@ auth.onAuthStateChanged(async u=>{if(!u){document.body.className='fuera';return}
   if(!d.exists){await ref.set({nombre:u.email.split('@')[0],email:u.email,rol:'pendiente'});d=await ref.get()}
   yo={...d.data(),uid:u.uid};if(!['dueno','encargado','stock'].includes(yo.rol)){$('#aviso').textContent='Tu usuario todavía no tiene permiso. Avisale al dueño.';return}
   rol=yo.rol;document.body.className=rol;go('inicio');
-  const todo=Object.keys(data);for(const k of rol==='dueno'?todo:rol==='encargado'?['cierres','insumos','cobros','clientes','movs','config']:['movs','clientes','config'])escuchar(k)
+  const todo=Object.keys(data);for(const k of rol==='dueno'?todo:rol==='encargado'?['retiros','cierres','insumos','cobros','clientes','movs','config']:['movs','clientes','config'])escuchar(k)
  }catch(x){$('#aviso').textContent='No se pudo conectar. Revisá la configuración y las reglas.'}});
 </script></body></html>
